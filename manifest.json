@@ -12,12 +12,6 @@
       "sizes": "514x514",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "logo.png",
-      "sizes": "514x514",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
