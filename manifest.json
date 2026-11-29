@@ -1,0 +1,23 @@
+{
+  "name": "খানাকুনিয়ারী মাদ্রাসা",
+  "short_name": "মাদ্রাসা",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F4C45",
+  "theme_color": "#0F4C45",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "514x514",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "514x514",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

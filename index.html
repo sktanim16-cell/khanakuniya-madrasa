@@ -23,8 +23,8 @@ header.top{background:var(--coffee);color:#fff;padding:calc(20px + env(safe-area
 .brand{display:flex;align-items:center;gap:16px}
 .brand img{width:76px;height:76px;border-radius:50%;background:#fff;object-fit:cover;flex:none;border:3px solid var(--latte)}
 .names{min-width:0}
-.ar{font:700 clamp(24px,3.4vw,34px) 'ReemKufi','Noto Naskh Arabic',serif;direction:rtl;text-align:right;line-height:1.6;white-space:nowrap}
-@media(max-width:699px){.ar{white-space:normal;font-size:26px}}
+.ar{font:700 clamp(26px,3.8vw,38px) 'ReemKufi','Noto Naskh Arabic',serif;direction:rtl;text-align:right;line-height:1.6;white-space:nowrap}
+@media(max-width:699px){.ar{white-space:nowrap;font-size:clamp(14px,4.2vw,17px)}}
 .bn{font-size:22px;font-weight:600;margin-top:2px}
 .en{font-size:16px;opacity:.85;letter-spacing:.01em}
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:16px;padding:12px 0;border-top:1px solid rgba(255,255,255,.25);font-size:16px}
@@ -80,6 +80,8 @@ body::before{content:"اقْرَأْ بِاسْمِ رَبِّكَ الَّذِ�
 header.top,main.wrap,.foot{position:relative;z-index:1}
 body::after{content:"";position:fixed;inset:0;background:url('logo.png') center/min(70vw,560px) no-repeat;filter:grayscale(1);opacity:.06;pointer-events:none;z-index:0}
 </style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.png">
 </head>
 <body>
 <header class="top">
@@ -143,7 +145,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ini=s=>esc((s||'?').trim().charAt(0));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fmt=t=>new Date(t).toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'});
-let S=load(),authed=false;
+let S=load(),authed=false,route='home';
 
 function load(){try{return Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('khanakuniya-madrasa-v4')||'{}'))}catch(e){return structuredClone(DEF)}}
 function save(){try{localStorage.setItem('khanakuniya-madrasa-v4',JSON.stringify(S))}catch(e){toast('সংরক্ষণ করা যায়নি, ছবি ছোট করে চেষ্টা করুন')}}
@@ -185,8 +187,21 @@ const VIEWS={
   <div class="cls-grid">${ALL.map((c,i)=>`<a href="#class-${i}">${svg('class')}<span>${esc(c)}</span><small>${S.students.filter(x=>x.cls===c).length.toLocaleString('bn-BD')} জন শিক্ষার্থী</small></a>`).join('')}</div>`,
  teacher:()=>`<h2 class="sec">${svg('teacher')}শিক্ষকমণ্ডলী</h2>
   ${S.teachers.length?`<div class="people">${S.teachers.map(t=>`<div class="card person">${avatar(t)}<b>${esc(t.name)}</b><small>${esc(t.role)}</small></div>`).join('')}</div>`:empty('শীঘ্রই যুক্ত হবে।')}`,
- student:()=>`<h2 class="sec">${svg('student')}শিক্ষার্থীবৃন্দ</h2>
-  ${S.students.length?`<div class="people">${S.students.map(s=>`<div class="card person">${avatar(s)}<b>${esc(s.name)}</b><small>${esc(s.cls)}</small></div>`).join('')}</div>`:empty('শীঘ্রই যুক্ত হবে।')}`,
+ student:()=>`<h2 class="sec">${svg('student')}শিক্ষার্থী</h2>
+  <div class="cls-grid">${ALL.map((c,i)=>`<a href="#class-${i}">${svg('class')}<span>${esc(c)}</span><small>${S.students.filter(x=>x.cls===c).length.toLocaleString('bn-BD')} জন</small></a>`).join('')}</div>
+  <h2 class="sec">নতুন শিক্ষার্থী যোগ</h2>
+  <div class="card"><form data-act="student2">
+    <input name="name" required placeholder="শিক্ষার্থীর নাম">
+    <select name="cls">${ALL.map(c=>`<option>${esc(c)}</option>`).join('')}</select>
+    <input type="file" name="photo" accept="image/*" required>
+    <select name="idmode"><option value="auto">আইডি: অটোমেটিক (১১১ থেকে)</option><option value="manual">আইডি: হাতে লিখব (১ থেকে ১১০)</option></select>
+    <input name="manualId" inputmode="numeric" placeholder="হাতে লেখা আইডি (১–১১০)">
+    <select name="fee"><option value="">বেতন: ফ্রি</option>${[400,500,600,700,800,900,1000].map(x=>`<option value="${x}">৳${x.toLocaleString('bn-BD')}</option>`).join('')}</select>
+    <input name="guardian" required placeholder="অভিভাবকের নাম">
+    <input name="gmobile" required inputmode="tel" placeholder="অভিভাবকের মোবাইল নম্বর">
+    <textarea name="address" rows="2" required placeholder="ঠিকানা"></textarea>
+    <button class="btn" type="submit">শিক্ষার্থী যোগ করুন</button>
+  </form></div>`,
  schedule:()=>`<h2 class="sec">${svg('schedule')}ক্লাসের সময়</h2>
   <div class="card"><div class="row"><span>নূরানী বিভাগ</span><span>সকাল ৮টা — দুপুর ১২:৫০</span></div>
   <div class="row"><span>হিফজুল কুরআন বিভাগ</span><span>সার্বক্ষণিক পাঠদান</span></div></div>`,
@@ -231,14 +246,14 @@ function adminPanel(){
 
 function classDetail(i){
   const c=ALL[i];if(!c)return VIEWS.class();
-  const list=S.students.filter(x=>x.cls===c);
+  const list=S.students.filter(x=>x.cls===c).sort((a,b)=>(a.roll||0)-(b.roll||0));
   return `<h2 class="sec">${svg('class')}${esc(c)}</h2>
   <div class="card"><b>মোট শিক্ষার্থী: ${list.length.toLocaleString('bn-BD')} জন</b></div>
-  ${list.length?`<div class="people">${list.map(x=>`<div class="card person">${avatar(x)}<b>${esc(x.name)}</b></div>`).join('')}</div>`:empty('এই ক্লাসে এখনো শিক্ষার্থী যুক্ত হয়নি।')}
+  ${list.length?`<div class="people">${list.map(x=>`<div class="card person">${avatar(x)}<b>${esc(x.name)}</b><small>রোল ${x.roll||'-'} · আইডি ${x.sid||'-'}</small><small>বেতন: ${esc(x.fee||'ফ্রি')}</small></div>`).join('')}</div>`:empty('এই ক্লাসে এখনো শিক্ষার্থী যুক্ত হয়নি।')}
   <p style="margin-top:16px"><a href="#class">← সব ক্লাস</a></p>`;
 }
 function render(){
-  let id=(location.hash||'#home').slice(1);
+  let id=route;
   const cm=id.match(/^class-(\d+)$/);
   if(cm){renderTabs('class');$('#view').innerHTML=classDetail(+cm[1]);document.title='ক্লাস · খানাকুনিয়ারী মাদ্রাসা';return}
   if(id!=='home'&&!VIEWS[id])id='home';
@@ -251,6 +266,22 @@ document.addEventListener('submit',async e=>{
   const f=e.target;if(!f.dataset.act)return;e.preventDefault();
   const fd=new FormData(f),act=f.dataset.act,v=k=>String(fd.get(k)||'').trim();
   if(act==='login'){if(fd.get('pin')===(S.pin||DEFAULT_PIN)){authed=true;render();toast('প্রবেশ করেছেন')}else toast('পিন সঠিক নয়');return}
+  if(act==='student2'){
+    const p=await readImage(fd.get('photo'));if(!p)return toast('ছবি আবশ্যক');
+    const cls=v('cls');
+    let sid;
+    if(fd.get('idmode')==='manual'){
+      const n=parseInt(v('manualId'),10);
+      if(!(n>=1&&n<=110))return toast('হাতে লেখা আইডি ১ থেকে ১১০ এর মধ্যে হতে হবে');
+      if(S.students.some(x=>x.sid===n))return toast('এই আইডি আগে থেকেই ব্যবহার হয়েছে');
+      sid=n;
+    }else{
+      let m=110;S.students.forEach(x=>{if(x.sid>m)m=x.sid});sid=m+1;
+    }
+    const roll=S.students.filter(x=>x.cls===cls).reduce((a,x)=>Math.max(a,x.roll||0),0)+1;
+    S.students.push({id:uid(),name:v('name'),photo:p,cls,roll,sid,fee:v('fee')||'ফ্রি',guardian:v('guardian'),gmobile:v('gmobile'),address:v('address')});
+    save();render();toast(`যোগ হয়েছে: আইডি ${sid}, রোল ${roll}`);return;
+  }
   if(act==='notice')S.notices.push({id:uid(),title:v('title'),body:v('body'),at:Date.now()});
   if(act==='notification')S.notifications.push({id:uid(),title:v('title'),body:v('body'),at:Date.now()});
   if(act==='fee')S.fees[v('cls')]=v('amt');
@@ -268,7 +299,13 @@ document.addEventListener('click',e=>{
   S[d.dataset.del]=S[d.dataset.del].filter(x=>String(x.id)!==d.dataset.id);
   save();render();toast('মুছে ফেলা হয়েছে');
 });
-window.addEventListener('hashchange',render);
+function go(id){route=id||'home';render();try{history.replaceState(null,'','#'+route)}catch(e){}window.scrollTo(0,0)}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');if(!a)return;
+  e.preventDefault();go(a.getAttribute('href').slice(1));
+});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+route=(location.hash||'#home').slice(1)||'home';
 render();
 </script>
 </body>
