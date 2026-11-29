@@ -5,73 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>খানাকুনিয়ারী তা'লীমুল কুরআন নূরানী ও হিফজ মাদ্রাসা</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@600;700&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@600;700&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#123a3c;--ink-deep:#0b2729;--paper:#f5f0e4;--card:#fffdf7;--ochre:#a86b16;--mute:#5b6967;--line:#ddd4bf;--danger:#9d3428}
+:root{--night:#0b1626;--night2:#12233d;--gold:#d6ad5c;--gold2:#8a6427;--ivory:#f5efe1;--mute:#a9b4c4;--line:rgba(214,173,92,.25)}
 *{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;font-family:'Noto Sans Bengali',system-ui,sans-serif;background:var(--paper);color:#1c2a28;line-height:1.75;font-size:16px}
-h1,h2,h3{font-family:'Noto Serif Bengali',Georgia,serif;margin:0;line-height:1.35;color:var(--ink)}
-a{color:var(--ink)}
-button,input,select{font:inherit}
-button{cursor:pointer;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:10px 18px}
-button.ghost{background:transparent;color:var(--danger);border:1px solid var(--danger);padding:6px 12px}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
-input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:10px}
-.wrap{max-width:980px;margin:0 auto;padding:0 20px}
-
-header.hero{background:var(--ink);color:var(--paper);padding:calc(44px + env(safe-area-inset-top,0px)) 0 56px;text-align:center}
-.logo{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--paper);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;color:var(--ink);font:700 44px 'Noto Serif Bengali',serif}
-.hero h1{color:var(--paper);font-size:clamp(22px,4vw,34px);max-width:760px;margin:0 auto}
-.hero p{margin:12px auto 0;opacity:.85;max-width:620px}
-.est{display:inline-block;margin-top:18px;border-top:1px solid rgba(245,240,228,.4);border-bottom:1px solid rgba(245,240,228,.4);padding:4px 16px;font-size:14px}
-
-nav.top{position:sticky;top:env(safe-area-inset-top,0px);background:var(--paper);border-bottom:1px solid var(--line);z-index:5}
-nav.top .wrap{display:flex;gap:18px;overflow-x:auto;padding-top:12px;padding-bottom:12px;white-space:nowrap}
-nav.top a{text-decoration:none;font-size:15px;padding-bottom:2px}
-nav.top a:hover{color:var(--ochre)}
-
-section{padding:52px 0;border-bottom:1px solid var(--line)}
-section:last-of-type{border-bottom:0}
-.sec-head{margin-bottom:24px}
-.sec-head p{color:var(--mute);margin:6px 0 0}
-
-.founders{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-.person{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
-.person .role{color:var(--mute);font-size:15px}
-
-.groups{display:grid;gap:18px}
-.group{background:var(--card);border-left:4px solid var(--ochre);padding:18px 22px;border-radius:10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:15px}
-
-.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media(max-width:700px){.two{grid-template-columns:1fr}}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
-.box ul{margin:8px 0 0;padding-left:20px}
-
-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden}
-th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
-th{background:var(--ink);color:var(--paper);font-weight:600}
-.tbl-wrap{overflow-x:auto}
-
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;text-align:center;padding:16px 12px}
-.photo{width:100px;height:100px;border-radius:50%;object-fit:cover;background:var(--paper);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;color:var(--ink);font:600 34px 'Noto Serif Bengali',serif}
-.card .name{font-weight:600}
-.card .sub{color:var(--mute);font-size:14px}
-
-.contact{font-size:24px;font-weight:600;color:var(--ink);text-decoration:none}
-.muted{color:var(--mute)}
-footer{background:var(--ink-deep);color:#d9d3c2;text-align:center;padding:32px 20px calc(32px + env(safe-area-inset-bottom,0px));font-size:15px}
-footer a{color:#f0d9a6}
-
-.admin{padding:40px 0}
-.adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media(max-width:800px){.adm-grid{grid-template-columns:1fr}}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border-bottom:0}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink-deep);color:#fff;padding:12px 20px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
+body{margin:0;min-height:100vh;color:var(--ivory);font:400 16px/1.85 'Hind Siliguri',system-ui,sans-serif;background:radial-gradient(1200px 620px at 50% -12%,#1d3a63 0%,var(--night) 62%)}
+h1,h2,h3{font-family:'Noto Serif Bengali',Georgia,serif;font-weight:700;line-height:1.3;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+.hero{text-align:center;padding:calc(76px + env(safe-area-inset-top,0px)) 0 84px}
+.ring{width:156px;height:156px;border-radius:50%;padding:6px;margin:0 auto 32px;background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 0 70px rgba(214,173,92,.22)}
+.ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--ivory)}
+.hero h1{font-size:clamp(30px,5vw,54px)}
+.sub{color:var(--mute);max-width:54ch;margin:18px auto 0}
+.est{display:inline-block;margin-top:26px;color:var(--gold);font-size:15px;border:1px solid var(--line);border-radius:999px;padding:6px 18px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.btn{background:var(--gold);color:var(--night);text-decoration:none;padding:12px 26px;border-radius:999px;font-weight:600}
+.btn.ghost{background:none;color:var(--ivory);border:1px solid var(--line)}
+section{padding:88px 0;border-top:1px solid var(--line)}
+.head{text-align:center;margin-bottom:48px}
+.head h2{font-size:clamp(25px,3.6vw,36px)}
+.head p{color:var(--mute);margin:10px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.card{background:linear-gradient(180deg,var(--night2),var(--night));border:1px solid var(--line);border-radius:20px;padding:28px}
+.card h3{font-size:19px;color:var(--gold);margin-bottom:10px}
+.card p,.card li{color:#d7dee9;margin:0}
+.card ul{padding-left:18px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:15px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s;display:grid;gap:14px}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;color:#d7dee9}
+.steps li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--night);font-weight:700;display:flex;align-items:center;justify-content:center}
+.row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);color:#d7dee9}
+.row:last-child{border:0}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px}
+.person{text-align:center;background:var(--night2);border:1px solid var(--line);border-radius:20px;padding:24px 14px}
+.ph{width:98px;height:98px;border-radius:50%;object-fit:cover;margin:0 auto 14px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--night);display:flex;align-items:center;justify-content:center;font:700 34px 'Noto Serif Bengali',serif}
+.person b{display:block;font-weight:600}
+.person small{color:var(--mute)}
+.call{font-family:'Noto Serif Bengali',serif;font-size:clamp(28px,4vw,42px);color:var(--gold);text-decoration:none}
+footer{text-align:center;padding:44px 24px calc(44px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:15px;border-top:1px solid var(--line)}
+footer a{color:var(--gold)}
+.adm{padding:52px 0}
+.adm .grid{align-items:start}
+input,select{font:inherit;color:var(--ivory);background:var(--night);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;margin-bottom:8px}
+button{font:inherit;font-weight:600;background:var(--gold);color:var(--night);border:0;border-radius:999px;padding:10px 20px;cursor:pointer;justify-self:start}
+button.x{background:none;color:#e58b7a;padding:4px 8px;font-weight:400}
+form{display:grid;gap:4px;margin-bottom:14px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--gold);color:var(--night);padding:10px 20px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -79,298 +60,172 @@ footer a{color:#f0d9a6}
 <body>
 <div id="app"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
 <script>
-const CLASSES=[
- {g:'কিন্ডারগার্টেন নূরানী বিভাগ',items:['প্লে','নার্সারি','প্রথম শ্রেণি','দ্বিতীয় শ্রেণি','তৃতীয় শ্রেণি']},
- {g:'ইবতেদায়ী বিভাগ',items:['চতুর্থ শ্রেণি','পঞ্চম শ্রেণি']},
- {g:'হিফজুল কুরআন বিভাগ',items:['নাজেরা','হিফজ']}
+const LOGO="logo.png";
+const CL=[
+ {g:'কিন্ডারগার্টেন নূরানী',i:['প্লে','নার্সারি','প্রথম শ্রেণি','দ্বিতীয় শ্রেণি','তৃতীয় শ্রেণি']},
+ {g:'ইবতেদায়ী',i:['চতুর্থ শ্রেণি','পঞ্চম শ্রেণি']},
+ {g:'হিফজুল কুরআন',i:['নাজেরা','হিফজ']}
 ];
-const ALL=CLASSES.flatMap(c=>c.items);
-const INFO_PHONE='01340604552';
-const DEFAULT_PIN='1234';
+const ALL=CL.flatMap(c=>c.i);
+const PHONE='01340604552',DEFAULT_PIN='1234';
 const DEF={logo:'',pin:'',fees:{},teachers:[],students:[],contacts:[]};
-
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const initial=s=>esc((s||'?').trim().charAt(0));
+const ini=s=>esc((s||'?').trim().charAt(0));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let S=load(),authed=false;
 
-let S=load();
-let authed=false;
-
-function load(){
-  try{return Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('khanakuniya-madrasa')||'{}'));}
-  catch(e){return structuredClone(DEF);}
-}
-function save(){
-  try{localStorage.setItem('khanakuniya-madrasa',JSON.stringify(S));}
-  catch(e){toast('সংরক্ষণ করা যায়নি। ছবির আকার ছোট করে আবার চেষ্টা করুন');}
-}
-function toast(msg){
-  const t=$('#toast');t.textContent=msg;t.classList.add('on');
-  clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400);
-}
-
-/* Resize an image file to keep storage small */
+function load(){try{return Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('khanakuniya-madrasa')||'{}'))}catch(e){return structuredClone(DEF)}}
+function save(){try{localStorage.setItem('khanakuniya-madrasa',JSON.stringify(S))}catch(e){toast('সংরক্ষণ করা যায়নি, ছবি ছোট করে চেষ্টা করুন')}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
 function readImage(file,max=320,type='image/jpeg'){
-  return new Promise(resolve=>{
-    if(!file||!file.size)return resolve('');
-    const url=URL.createObjectURL(file);
-    const img=new Image();
-    img.onload=()=>{
-      const r=Math.min(1,max/Math.max(img.width,img.height));
-      const c=document.createElement('canvas');
+  return new Promise(res=>{
+    if(!file||!file.size)return res('');
+    const u=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{const r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
       c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL(type,0.85));
-    };
-    img.onerror=()=>{URL.revokeObjectURL(url);resolve('');};
-    img.src=url;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL(type,0.85))};
+    img.onerror=()=>{URL.revokeObjectURL(u);res('')};img.src=u;
   });
 }
-
-function logoHTML(cls='logo'){
-  return `<img class="${cls}" src="${S.logo||'logo.png'}" alt="প্রতিষ্ঠানের লোগো">`;
-}
-function avatar(p){
-  return p.photo?`<img class="photo" src="${p.photo}" alt="${esc(p.name)}">`
-                 :`<div class="photo" aria-hidden="true">${initial(p.name)}</div>`;
-}
+const photo=p=>p.photo?`<img class="ph" src="${p.photo}" alt="${esc(p.name)}">`:`<div class="ph" aria-hidden="true">${ini(p.name)}</div>`;
 
 function publicView(){
-  const fees=ALL.filter(c=>S.fees[c]).map(c=>`<tr><td>${esc(c)}</td><td>${esc(S.fees[c])}</td></tr>`).join('');
-  const teachers=S.teachers.map(t=>`<div class="card">${avatar(t)}<div class="name">${esc(t.name)}</div><div class="sub">${esc(t.role)}</div></div>`).join('');
-  const students=S.students.map(s=>`<div class="card">${avatar(s)}<div class="name">${esc(s.name)}</div><div class="sub">${esc(s.cls)}</div></div>`).join('');
+  const fees=ALL.filter(c=>S.fees[c]).map(c=>`<div class="row"><span>${esc(c)}</span><span>${esc(S.fees[c])}</span></div>`).join('');
+  const people=(a,f)=>a.length?`<div class="people">${a.map(p=>`<div class="person">${photo(p)}<b>${esc(p.name)}</b><small>${esc(f(p))}</small></div>`).join('')}</div>`:`<p class="sub">শীঘ্রই যুক্ত হবে।</p>`;
   return `
-<header class="hero">
-  <div class="wrap">
-    ${logoHTML()}
-    <h1>খানাকুনিয়ারী তা'লীমুল কুরআন নূরানী ও হিফজ মাদ্রাসা</h1>
-    <p>খানাকুনিয়ারী, কদমতলা, পিরোজপুর সদর, পিরোজপুর</p>
-    <span class="est">প্রতিষ্ঠিত ২০১৮ · পরিচালনায়: আল মুকাদ্দাস ফাউন্ডেশন</span>
-  </div>
+<header class="hero wrap">
+  <div class="ring"><img src="${S.logo||LOGO}" alt="মাদ্রাসার লোগো"></div>
+  <h1>খানাকুনিয়ারী তা'লীমুল কুরআন নূরানী ও হিফজ মাদ্রাসা</h1>
+  <p class="sub">প্রথম অক্ষর থেকে পূর্ণ কুরআন হিফজ পর্যন্ত, একটি সুশৃঙ্খল ও আস্থাশীল পরিবেশে।</p>
+  <span class="est">প্রতিষ্ঠিত ২০১৮ · কদমতলা, পিরোজপুর</span>
+  <div class="btns"><a class="btn" href="#admission">ভর্তি তথ্য</a><a class="btn ghost" href="#contact">যোগাযোগ</a></div>
 </header>
 
-<nav class="top" aria-label="প্রধান মেনু">
-  <div class="wrap">
-    <a href="#about">পরিচিতি</a><a href="#leaders">পরিচালনা</a><a href="#classes">ক্লাস</a>
-    <a href="#admission">ভর্তি</a><a href="#schedule">সময়সূচি</a><a href="#facilities">সুযোগ-সুবিধা</a>
-    <a href="#teachers">শিক্ষক</a><a href="#students">শিক্ষার্থী</a><a href="#contact">যোগাযোগ</a>
-  </div>
-</nav>
-
 <section id="about"><div class="wrap">
-  <div class="sec-head"><h2>মাদ্রাসা পরিচিতি</h2>
-  <p>কুরআন শিক্ষার নূরানী ও হিফজ প্রতিষ্ঠান, ২০১৮ সাল থেকে।</p></div>
-  <div class="box"><p>খানাকুনিয়ারী তা'লীমুল কুরআন নূরানী ও হিফজ মাদ্রাসায় শিশুদের প্রারম্ভিক শিক্ষা থেকে কুরআন হিফজ পর্যন্ত একই ছাদের নিচে পড়ালেখার সুযোগ রয়েছে। প্রতিষ্ঠানটি আল মুকাদ্দাস ফাউন্ডেশনের তত্ত্বাবধানে পরিচালিত।</p></div>
-</div></section>
-
-<section id="leaders"><div class="wrap">
-  <div class="sec-head"><h2>পরিচালনা ও তথ্য</h2></div>
-  <div class="founders">
-    <div class="person">
-      <h3>মাওলানা আব্দুল হালিম ফকির</h3>
-      <div class="role">প্রতিষ্ঠাতা মুহতামিম</div>
-      <div class="role">খানাকুনিয়ারী তা'লীমুল কুরআন নূরানী ও হিফজ মাদ্রাসা</div>
-      <p class="muted" style="margin:10px 0 0">সাবেক উপাধ্যক্ষ, খানাকুনিয়ারী পি.ই.আর ফাজিল মাদ্রাসা<br>খতিব, খানাকুনিয়ারী বাইতুস সালাত জামে মসজিদ</p>
-    </div>
-    <div class="person">
-      <h3>হাফেজ মোঃ ইস্রাফিল তানিম</h3>
-      <div class="role">মাদ্রাসা তথ্য বিভাগ সহকারী ও সরকারী শিক্ষক</div>
-      <div class="role">খানাকুনিয়ারী তা'লীমুল কুরআন নূরানী ও হিফজ মাদ্রাসা</div>
-      <p class="muted" style="margin:10px 0 0">শিক্ষার্থী, পিরোজপুর ফাজিল ডিগ্রী মাদ্রাসা, কবরস্থান, পিরোজপুর সদর</p>
-    </div>
+  <div class="head"><h2>আমাদের পরিচয়</h2><p>আল মুকাদ্দাস ফাউন্ডেশনের তত্ত্বাবধানে পরিচালিত।</p></div>
+  <div class="grid">
+    <div class="card"><h3>প্রতিষ্ঠাতা মুহতামিম</h3><p>মাওলানা আব্দুল হালিম ফকির</p><p style="color:var(--mute)">সাবেক উপাধ্যক্ষ, খানাকুনিয়ারী পি.ই.আর ফাজিল মাদ্রাসা। খতিব, খানাকুনিয়ারী বাইতুস সালাত জামে মসজিদ।</p></div>
+    <div class="card"><h3>সুযোগ-সুবিধা</h3><ul><li>আবাসিক ও অনাবাসিক ব্যবস্থা</li><li>ছাত্রদের থাকা ও খাওয়ার ব্যবস্থা</li></ul></div>
+    <div class="card"><h3>যাতায়াত</h3><p>খানাকুনিয়ারী, কদমতলা, পিরোজপুর সদর, পিরোজপুর।</p></div>
   </div>
 </div></section>
 
 <section id="classes"><div class="wrap">
-  <div class="sec-head"><h2>ক্লাস সমূহ</h2><p>মোট ৯টি ক্লাস, তিনটি বিভাগে।</p></div>
-  <div class="groups">
-    ${CLASSES.map(c=>`<div class="group"><h3>${esc(c.g)} <span class="muted">(${c.items.length}টি)</span></h3>
-      <div class="chips">${c.items.map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div></div>`).join('')}
-  </div>
+  <div class="head"><h2>ক্লাস সমূহ</h2><p>মোট ৯টি ক্লাস, তিনটি বিভাগে।</p></div>
+  <div class="grid">${CL.map(c=>`<div class="card"><h3>${esc(c.g)}</h3><div class="chips">${c.i.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></div>`).join('')}</div>
 </div></section>
 
 <section id="admission"><div class="wrap">
-  <div class="sec-head"><h2>ভর্তি তথ্য</h2><p>সর্বনিম্ন বয়স ৪ বছর থেকে শুরু।</p></div>
-  <div class="two">
-    <div class="box">
-      <h3>প্রয়োজনীয় কাগজপত্র</h3>
-      <ul>
-        <li>জন্ম নিবন্ধন, না থাকলে টিকার কার্ড</li>
-        <li>পিতা-মাতার আইডি কার্ডের ফটোকপি</li>
-        <li>শিক্ষার্থীর স্ট্যাম্প সাইজের ১ কপি ও পাসপোর্ট সাইজের ২ কপি ছবি</li>
-        <li>একজন অভিভাবক</li>
-      </ul>
-    </div>
-    <div class="box">
-      <h3>মাসিক বেতন ও ভর্তি ফি</h3>
-      ${fees?`<div class="tbl-wrap"><table><thead><tr><th>ক্লাস</th><th>ফি</th></tr></thead><tbody>${fees}</tbody></table></div>`
-            :`<p class="muted">ফি তথ্যের জন্য তথ্য বিভাগে যোগাযোগ করুন।</p>`}
-    </div>
+  <div class="head"><h2>ভর্তি</h2><p>সর্বনিম্ন বয়স ৪ বছর থেকে শুরু।</p></div>
+  <div class="grid">
+    <div class="card"><h3>প্রয়োজনীয় কাগজপত্র</h3>
+      <ol class="steps">
+        <li><span>জন্ম নিবন্ধন, না থাকলে টিকার কার্ড</span></li>
+        <li><span>পিতা-মাতার আইডি কার্ডের ফটোকপি</span></li>
+        <li><span>শিক্ষার্থীর ছবি: স্ট্যাম্প সাইজের ১ কপি ও পাসপোর্ট সাইজের ২ কপি</span></li>
+        <li><span>একজন অভিভাবক</span></li>
+      </ol></div>
+    <div class="card"><h3>মাসিক বেতন ও ভর্তি ফি</h3>
+      ${fees||'<p style="color:var(--mute)">ফি জানতে তথ্য বিভাগে যোগাযোগ করুন।</p>'}</div>
   </div>
 </div></section>
 
 <section id="schedule"><div class="wrap">
-  <div class="sec-head"><h2>ক্লাসের সময়সূচি</h2></div>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>বিভাগ</th><th>সময়</th></tr></thead>
-    <tbody>
-      <tr><td>নূরানী বিভাগ</td><td>সকাল ৮টা থেকে দুপুর ১২:৫০ পর্যন্ত</td></tr>
-      <tr><td>হিফজুল কুরআন বিভাগ</td><td>সার্বক্ষণিক পাঠদানের ব্যবস্থা</td></tr>
-    </tbody>
-  </table></div>
-</div></section>
-
-<section id="facilities"><div class="wrap">
-  <div class="sec-head"><h2>সুযোগ-সুবিধা</h2></div>
-  <div class="two">
-    <div class="box"><h3>থাকার ব্যবস্থা</h3>
-      <ul><li>আবাসিক ও অনাবাসিক, দুই ধরনের ব্যবস্থা রয়েছে</li><li>ছাত্রদের থাকা-খাওয়ার ব্যবস্থা রয়েছে</li></ul></div>
-    <div class="box"><h3>যাতায়াতের ঠিকানা</h3>
-      <p>খানাকুনিয়ারী, কদমতলা, পিরোজপুর সদর, পিরোজপুর।</p></div>
+  <div class="head"><h2>ক্লাসের সময়</h2></div>
+  <div class="grid">
+    <div class="card"><h3>নূরানী বিভাগ</h3><p>সকাল ৮টা থেকে দুপুর ১২:৫০ পর্যন্ত</p></div>
+    <div class="card"><h3>হিফজুল কুরআন বিভাগ</h3><p>সার্বক্ষণিক পাঠদানের ব্যবস্থা</p></div>
   </div>
 </div></section>
 
 <section id="teachers"><div class="wrap">
-  <div class="sec-head"><h2>শিক্ষকমণ্ডলী</h2></div>
-  ${S.teachers.length?`<div class="grid">${teachers}</div>`:`<p class="muted">শিক্ষকদের তথ্য শীঘ্রই যুক্ত করা হবে।</p>`}
+  <div class="head"><h2>শিক্ষকমণ্ডলী</h2></div>
+  ${people(S.teachers,t=>t.role)}
 </div></section>
 
 <section id="students"><div class="wrap">
-  <div class="sec-head"><h2>শিক্ষার্থীবৃন্দ</h2></div>
-  ${S.students.length?`<div class="grid">${students}</div>`:`<p class="muted">শিক্ষার্থীদের তথ্য শীঘ্রই যুক্ত করা হবে।</p>`}
+  <div class="head"><h2>শিক্ষার্থীবৃন্দ</h2></div>
+  ${people(S.students,s=>s.cls)}
 </div></section>
 
-<section id="contact"><div class="wrap">
-  <div class="sec-head"><h2>যোগাযোগ</h2><p>ভর্তি ও যেকোনো তথ্যের জন্য তথ্য বিভাগে কল করুন।</p></div>
-  <div class="box"><p class="muted" style="margin:0 0 6px">তথ্য বিভাগ</p>
-    <a class="contact" href="tel:${INFO_PHONE}">${INFO_PHONE}</a></div>
+<section id="contact"><div class="wrap" style="text-align:center">
+  <div class="head"><h2>যোগাযোগ</h2><p>ভর্তি ও যেকোনো তথ্যের জন্য তথ্য বিভাগে কল করুন।</p></div>
+  <a class="call" href="tel:${PHONE}">${PHONE}</a>
 </div></section>
 
 <footer>
   <div>খানাকুনিয়ারী তা'লীমুল কুরআন নূরানী ও হিফজ মাদ্রাসা</div>
-  <div style="margin-top:8px">অ্যাপ নির্মাতা: হাফেজ মোঃ ইস্রাফিল তানিম, মাদ্রাসা তথ্য বিভাগ সহকারী ও সরকারী শিক্ষক</div>
-  <div style="margin-top:14px"><a href="#admin">অ্যাডমিন প্যানেল</a></div>
+  <div style="margin-top:8px">অ্যাপ নির্মাতা: হাফেজ মোঃ ইস্রাফিল তানিম</div>
+  <div style="margin-top:14px"><a href="#admin">অ্যাডমিন</a></div>
 </footer>`;
 }
 
-/* ---------- Admin ---------- */
 function adminView(){
-  if(!authed){
-    return `<div class="admin"><div class="wrap" style="max-width:420px">
-      <h2>অ্যাডমিন প্রবেশ</h2>
-      <form data-act="login" class="box" style="margin-top:16px">
-        <label for="pin">পিন</label>
-        <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off" required>
-        <button type="submit">প্রবেশ করুন</button>
-      </form>
-      <p class="muted">প্রথমবার ডিফল্ট পিন ব্যবহার হবে। প্রবেশের পর পিন পরিবর্তন করুন।</p>
-      <p><a href="#">← ওয়েবসাইটে ফিরে যান</a></p>
-    </div></div>`;
-  }
-  const feeRows=ALL.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
-  const list=(arr,key,fmt)=>arr.length?arr.map(x=>`<div class="row"><span>${fmt(x)}</span>
-      <button class="ghost" data-del="${key}" data-id="${x.id}">মুছুন</button></div>`).join('')
-      :`<p class="muted">এখনো কিছু যুক্ত করা হয়নি।</p>`;
-  return `<div class="admin"><div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-      <h2>অ্যাডমিন প্যানেল</h2><a href="#">← ওয়েবসাইট দেখুন</a></div>
-    <div class="adm-grid" style="margin-top:20px">
-
-      <div class="box"><h3>প্রতিষ্ঠানের লোগো</h3>
-        <form data-act="logo"><input type="file" name="file" accept="image/*">
-        <button type="submit">লোগো বসান</button>
-        <button type="button" class="ghost" data-act-btn="logo-reset">লোগো সরান</button></form></div>
-
-      <div class="box"><h3>মাসিক বেতন ও ভর্তি ফি</h3>
-        <form data-act="fee"><label>ক্লাস</label><select name="cls">${feeRows}</select>
-        <label>ফি (টাকা)</label><input name="amt" required placeholder="যেমন: ৫০০ টাকা">
-        <button type="submit">ফি সংরক্ষণ করুন</button></form>
-        <div style="margin-top:12px">${ALL.filter(c=>S.fees[c]).map(c=>`<div class="row"><span>${esc(c)}</span><span>${esc(S.fees[c])}</span></div>`).join('')||'<p class="muted">কোনো ফি এখনো নির্ধারণ করা হয়নি।</p>'}</div></div>
-
-      <div class="box"><h3>শিক্ষক যোগ করুন</h3>
-        <form data-act="teacher"><label>নাম</label><input name="name" required>
-        <label>পদবি / বিষয়</label><input name="role" required>
-        <label>ছবি</label><input type="file" name="photo" accept="image/*" required>
-        <button type="submit">শিক্ষক যোগ করুন</button></form>
-        <div style="margin-top:12px">${list(S.teachers,'teachers',t=>esc(t.name)+' — '+esc(t.role))}</div></div>
-
-      <div class="box"><h3>শিক্ষার্থী যোগ করুন</h3>
-        <form data-act="student"><label>নাম</label><input name="name" required>
-        <label>ক্লাস</label><select name="cls">${feeRows}</select>
-        <label>ছবি</label><input type="file" name="photo" accept="image/*" required>
-        <button type="submit">শিক্ষার্থী যোগ করুন</button></form>
-        <div style="margin-top:12px">${list(S.students,'students',s=>esc(s.name)+' — '+esc(s.cls))}</div></div>
-
-      <div class="box"><h3>অতিরিক্ত যোগাযোগ নম্বর</h3>
-        <p class="muted" style="margin-top:0">এগুলো ওয়েবসাইটে দেখাবে না। শুধু অ্যাডমিন দেখবে।</p>
-        <form data-act="contact"><label>দায়িত্ব / নাম</label><input name="label" required>
-        <label>মোবাইল নম্বর</label><input name="num" required>
-        <button type="submit">নম্বর যোগ করুন</button></form>
-        <div style="margin-top:12px">${list(S.contacts,'contacts',c=>esc(c.label)+' — '+esc(c.num))}</div></div>
-
-      <div class="box"><h3>অ্যাডমিন পিন পরিবর্তন</h3>
-        <form data-act="pin"><label>নতুন পিন</label><input name="pin" type="password" inputmode="numeric" required minlength="4">
-        <button type="submit">পিন বদলান</button></form></div>
-    </div></div></div>`;
+  if(!authed)return `<main class="wrap adm" style="max-width:420px">
+    <div class="head" style="text-align:left"><h2>অ্যাডমিন প্রবেশ</h2><p>প্রথমবার পিন ১২৩৪। প্রবেশ করে বদলে নিন।</p></div>
+    <form data-act="login"><input name="pin" type="password" inputmode="numeric" placeholder="পিন" required><button type="submit">প্রবেশ করুন</button></form>
+    <p><a href="#" style="color:var(--gold)">ওয়েবসাইটে ফিরুন</a></p></main>`;
+  const opts=ALL.map(c=>`<option>${esc(c)}</option>`).join('');
+  const items=(a,key,f)=>a.length?a.map(x=>`<div class="row"><span>${f(x)}</span><button class="x" data-del="${key}" data-id="${x.id}">মুছুন</button></div>`).join(''):'<p style="color:var(--mute)">এখনো কিছু নেই</p>';
+  return `<main class="wrap adm">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:30px">
+    <h2>অ্যাডমিন প্যানেল</h2><a href="#" style="color:var(--gold)">ওয়েবসাইট দেখুন</a></div>
+  <div class="grid">
+    <div class="card"><h3>লোগো</h3>
+      <form data-act="logo"><input type="file" name="file" accept="image/*"><button type="submit">লোগো বসান</button></form>
+      <button class="x" data-act-btn="logo-reset">ডিফল্ট লোগো ফেরান</button></div>
+    <div class="card"><h3>ফি নির্ধারণ</h3>
+      <form data-act="fee"><select name="cls">${opts}</select><input name="amt" required placeholder="যেমন: ৫০০ টাকা"><button type="submit">সংরক্ষণ</button></form>
+      ${items(ALL.filter(c=>S.fees[c]).map(c=>({id:c,t:c+' — '+S.fees[c]})),'fees',x=>esc(x.t))}</div>
+    <div class="card"><h3>শিক্ষক যোগ</h3>
+      <form data-act="teacher"><input name="name" required placeholder="নাম"><input name="role" required placeholder="পদবি / বিষয়"><input type="file" name="photo" accept="image/*" required><button type="submit">যোগ করুন</button></form>
+      ${items(S.teachers,'teachers',t=>esc(t.name)+' — '+esc(t.role))}</div>
+    <div class="card"><h3>শিক্ষার্থী যোগ</h3>
+      <form data-act="student"><input name="name" required placeholder="নাম"><select name="cls">${opts}</select><input type="file" name="photo" accept="image/*" required><button type="submit">যোগ করুন</button></form>
+      ${items(S.students,'students',s=>esc(s.name)+' — '+esc(s.cls))}</div>
+    <div class="card"><h3>অতিরিক্ত নম্বর</h3><p style="color:var(--mute);margin-bottom:12px">ওয়েবসাইটে দেখাবে না।</p>
+      <form data-act="contact"><input name="label" required placeholder="দায়িত্ব / নাম"><input name="num" required placeholder="মোবাইল নম্বর"><button type="submit">যোগ করুন</button></form>
+      ${items(S.contacts,'contacts',c=>esc(c.label)+' — '+esc(c.num))}</div>
+    <div class="card"><h3>পিন বদলান</h3>
+      <form data-act="pin"><input name="pin" type="password" inputmode="numeric" minlength="4" required placeholder="নতুন পিন"><button type="submit">বদলান</button></form></div>
+  </div></main>`;
 }
 
-/* ---------- Render and events ---------- */
 function render(){
   const admin=location.hash==='#admin';
   $('#app').innerHTML=admin?adminView():publicView();
-  document.title=admin?'অ্যাডমিন প্যানেল · মাদ্রাসা':'খানাকুনিয়ারী তা'+"'"+'লীমুল কুরআন নূরানী ও হিফজ মাদ্রাসা';
+  document.title=admin?'অ্যাডমিন · মাদ্রাসা':"খানাকুনিয়ারী তা'লীমুল কুরআন নূরানী ও হিফজ মাদ্রাসা";
 }
 
 document.addEventListener('submit',async e=>{
   const f=e.target;if(!f.dataset.act)return;e.preventDefault();
-  const fd=new FormData(f);const act=f.dataset.act;
-  const val=k=>String(fd.get(k)||'').trim();
-  if(act==='login'){
-    if(fd.get('pin')===(S.pin||DEFAULT_PIN)){authed=true;render();}
-    else toast('পিন সঠিক নয়');
-    return;
-  }
-  if(act==='logo'){
-    const img=await readImage(fd.get('file'),240,'image/png');
-    if(!img)return toast('লোগো নির্বাচন করুন');
-    S.logo=img;
-  }
-  if(act==='fee'){S.fees[val('cls')]=val('amt');}
+  const fd=new FormData(f),act=f.dataset.act,v=k=>String(fd.get(k)||'').trim();
+  if(act==='login'){if(fd.get('pin')===(S.pin||DEFAULT_PIN)){authed=true;render()}else toast('পিন সঠিক নয়');return}
+  if(act==='logo'){const img=await readImage(fd.get('file'),240,'image/png');if(!img)return toast('লোগো বাছাই করুন');S.logo=img}
+  if(act==='fee')S.fees[v('cls')]=v('amt');
   if(act==='teacher'||act==='student'){
-    const photo=await readImage(fd.get('photo'));
-    if(!photo)return toast('ছবি আবশ্যক');
-    const rec={id:uid(),name:val('name'),photo};
-    if(act==='teacher'){rec.role=val('role');S.teachers.push(rec);}
-    else{rec.cls=val('cls');S.students.push(rec);}
+    const p=await readImage(fd.get('photo'));if(!p)return toast('ছবি আবশ্যক');
+    const r={id:uid(),name:v('name'),photo:p};
+    if(act==='teacher'){r.role=v('role');S.teachers.push(r)}else{r.cls=v('cls');S.students.push(r)}
   }
-  if(act==='contact'){S.contacts.push({id:uid(),label:val('label'),num:val('num')});}
-  if(act==='pin'){S.pin=val('pin');toast('পিন পরিবর্তন হয়েছে');}
+  if(act==='contact')S.contacts.push({id:uid(),label:v('label'),num:v('num')});
+  if(act==='pin'){S.pin=v('pin');toast('পিন বদলানো হয়েছে')}
   save();render();
   if(act!=='pin')toast('সংরক্ষণ হয়েছে');
 });
 
 document.addEventListener('click',e=>{
-  const del=e.target.closest('[data-del]');
-  if(del){
-    const key=del.dataset.del;
-    if(!confirm('এটি মুছে ফেলতে চান?'))return;
-    S[key]=S[key].filter(x=>String(x.id)!==del.dataset.id);
-    save();render();toast('মুছে ফেলা হয়েছে');
-    return;
+  const d=e.target.closest('[data-del]');
+  if(d){
+    if(d.dataset.del==='fees'){delete S.fees[d.dataset.id];}
+    else{if(!confirm('মুছে ফেলতে চান?'))return;S[d.dataset.del]=S[d.dataset.del].filter(x=>String(x.id)!==d.dataset.id)}
+    save();render();toast('মুছে ফেলা হয়েছে');return;
   }
-  if(e.target.closest('[data-act-btn="logo-reset"]')){
-    S.logo='';save();render();toast('লোগো সরানো হয়েছে');
-  }
+  if(e.target.closest('[data-act-btn="logo-reset"]')){S.logo='';save();render();toast('ডিফল্ট লোগো ফিরেছে')}
 });
-
-window.addEventListener('hashchange',()=>{
-  if(location.hash!=='#admin')authed=false;
-  render();
-});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#admin')authed=false;render()});
 render();
 </script>
 </body>
