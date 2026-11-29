@@ -117,6 +117,17 @@ nav.tabs svg.i{width:22px;height:22px}
 
 .meta{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px}
 .meta span{display:block;white-space:nowrap;margin:0}
+
+html,body{max-width:100%;overflow-x:hidden}
+.names,.brand,.wrap{min-width:0}
+@media(max-width:699px){
+ .brand img{width:60px;height:60px}
+ .ar{font-size:clamp(15px,4.2vw,24px)}
+ .bn{font-size:clamp(10.5px,3.3vw,15px)}
+ .en{font-size:clamp(8px,2.3vw,11px)}
+ .meta{font-size:clamp(8.5px,2.5vw,11px);gap:4px}
+ .meta span{overflow:hidden;text-overflow:clip}
+}
 </style>
 </head>
 <body>
@@ -241,6 +252,11 @@ document.addEventListener('submit',async e=>{
       toast('নিবন্ধন সম্পন্ন হয়েছে');return;
     }
     if(act==='allowed'){await setDoc(doc(db,'allowed',v('email').toLowerCase()),{role:'teacher'});toast('শিক্ষককে অনুমতি দেওয়া হয়েছে');return;}
+    if(act==='result'){
+      const x=S.students.find(q=>q.id===v('sid'));if(!x)return toast('শিক্ষার্থী বাছাই করুন');
+      await addDoc(collection(db,'notices'),{title:v('pos')+' স্থান অর্জন',body:x.name+' — '+x.cls+', রোল '+x.roll+(v('gpa')?', জিপিএ '+v('gpa'):''),at:Date.now()});
+      toast('ফলাফল নোটিশ প্রকাশ হয়েছে');return;
+    }
     if(act==='notice'){await addDoc(collection(db,'notices'),{title:v('title'),body:v('body'),at:Date.now()});toast('নোটিশ প্রকাশ হয়েছে');return;}
     if(act==='notification'){await addDoc(collection(db,'notifications'),{title:v('title'),body:v('body'),at:Date.now()});toast('নোটিফিকেশন পাঠানো হয়েছে');return;}
     if(act==='fee'){await setDoc(doc(db,'settings','fees'),{[v('cls')]:feeText(v('amt'))},{merge:true});toast('ফি সংরক্ষিত হয়েছে');return;}
@@ -373,10 +389,15 @@ const VIEWS={
       <div class="card"><b>শিক্ষক নিবন্ধনের অনুমতি</b><form data-act="allowed"><input name="email" type="email" required placeholder="শিক্ষকের ইমেইল"><button class="btn" type="submit">অনুমতি দিন</button></form>
       ${S.allowed.map(a=>`<div class="row"><span>${esc(a.id)}</span><button class="btn light" data-del="allowed" data-id="${esc(a.id)}">মুছুন</button></div>`).join('')}</div>`;
     }
+    if(isStaff())h+=resultForm();
     return h;
   }
 };
 
+function resultForm(){
+  const sopts=S.students.slice().sort((a,b)=>a.cls.localeCompare(b.cls)||a.roll-b.roll).map(x=>`<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.cls)}, রোল ${x.roll})</option>`).join('');
+  return `<h2 class="sec">ফলাফল ঘোষণা</h2><div class="card"><p class="muted" style="margin:0 0 6px">ছবি ছাড়া নোটিশ তৈরি হবে।</p><form data-act="result"><select name="sid">${sopts||'<option value="">কোনো শিক্ষার্থী নেই</option>'}</select><select name="pos"><option>প্রথম</option><option>দ্বিতীয়</option><option>তৃতীয়</option></select><input name="gpa" placeholder="জিপিএ (ঐচ্ছিক)"><button class="btn" type="submit">নোটিশ প্রকাশ করুন</button></form></div>`;
+}
 function render(){
   let id=route,html;
   const cm=id.match(/^class-(\d+)$/);
@@ -384,7 +405,6 @@ function render(){
   else if(id==='home'){html=home();}
   else if(VIEWS[id]){html=VIEWS[id]();}
   else{id='home';html=home();}
-  if(!me.user&&!guestOK&&id!=='profile'){id='profile';html=VIEWS.profile()+'<p style="text-align:center;margin-top:12px"><button class="btn light" data-guest="1">পরে লগইন করব, এখন দেখি</button></p>';}
   $('#tabs').innerHTML=TABS.map(t=>`<a href="#${t.id}" ${t.id===id?'aria-current="page"':''}>${svg(t.ic)}<span>${t.label}</span></a>`).join('');
   $('#view').innerHTML=html;
 }
