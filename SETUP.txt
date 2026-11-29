@@ -1,0 +1,30 @@
+খানাকুনিয়ারী মাদ্রাসা অ্যাপ: শুরু করার নির্দেশনা
+==========================================
+
+১. ফাইল আপলোড
+   GitHub repository (sktanim16-cell/khanakuniya-madrasa)-তে এই ফাইলগুলো আপলোড করুন:
+   index.html, logo.png, manifest.json, LICENSE-ReemKufi.txt
+   Settings > Pages থেকে main / (root) চালু থাকলে ঠিকানা:
+   https://sktanim16-cell.github.io/khanakuniya-madrasa/
+
+২. Firestore নিরাপত্তা নিয়ম
+   Firebase Console > Firestore Database > Rules-এ firestore.rules-এর লেখা বসিয়ে Publish করুন।
+
+৩. প্রথম অ্যাডমিন
+   Firebase Console > Authentication > Users-এ যে অ্যাকাউন্ট বানিয়েছেন, তার UID কপি করুন।
+   Firestore Database > Start collection: users
+   Document ID: ওই UID
+   Field: role (string) = admin
+   Field: email (string) = আপনার ইমেইল
+
+৪. লগইন
+   ওয়েবসাইট খুলে প্রোফাইল ট্যাবে ইমেইল ও পাসওয়ার্ড দিন।
+
+৫. শিক্ষক
+   অ্যাডমিন প্রোফাইল থেকে শিক্ষকের ইমেইল অনুমতি দেবেন, তারপর শিক্ষক নিজে নিবন্ধন করবেন।
+
+৬. অভিভাবক
+   অভিভাবক প্রোফাইল থেকে শিক্ষার্থীর আইডি ও মোবাইল নম্বর দিয়ে নিবন্ধন করবেন। মোবাইল নম্বর শিক্ষার্থী যোগ করার সময় দেওয়া নম্বরের সঙ্গে মিলতে হবে।
+
+৭. তথ্য
+   madrasa-info.json-এ প্রতিষ্ঠানের সব তথ্য আছে। শিক্ষার্থী ও শিক্ষকের তথ্য অ্যাপ থেকে যোগ করতে হবে।
