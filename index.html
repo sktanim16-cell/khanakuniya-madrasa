@@ -252,6 +252,25 @@ document.addEventListener('submit',async e=>{
       toast('নিবন্ধন সম্পন্ন হয়েছে');return;
     }
     if(act==='allowed'){await setDoc(doc(db,'allowed',v('email').toLowerCase()),{role:'teacher'});toast('শিক্ষককে অনুমতি দেওয়া হয়েছে');return;}
+    if(act==='admission'){
+      const p=await readImage(fd.get('photo'));if(!p)return toast('ছবি আবশ্যক');
+      const now=new Date(),dob=new Date(v('dob'));
+      let age=now.getFullYear()-dob.getFullYear();const mm=now.getMonth()-dob.getMonth();if(mm<0||(mm===0&&now.getDate()<dob.getDate()))age--;
+      if(!(age>=4))return toast('সর্বনিম্ন বয়স ৪ বছর। এই শিক্ষার্থীর বয়স '+age+' বছর');
+      const cls=v('cls');let sid;
+      if(fd.get('idmode')==='manual'){
+        const n=parseInt(v('manualId'),10);
+        if(!(n>=1&&n<=110))return toast('হাতে লেখা আইডি ১ থেকে ১১০ এর মধ্যে হতে হবে');
+        sid=String(n);
+      }else{let mx=110;S.students.forEach(x=>{const n=Number(x.id);if(n>mx)mx=n});sid=String(mx+1);}
+      if((await getDoc(doc(db,'students',sid))).exists())return toast('এই আইডি আগে থেকেই ব্যবহার হয়েছে');
+      const roll=S.students.filter(x=>x.cls===cls).reduce((a,x)=>Math.max(a,x.roll||0),0)+1;
+      const rec={name:v('name'),dob:v('dob'),age,cls,roll,sid,boarding:fd.get('boarding')||'আবাসিক',address:v('address'),prevMadrasa:v('prevMadrasa'),prevClass:v('prevClass'),fatherName:v('fatherName'),guardian:v('guardian'),gmobile:v('gmobile'),gaddress:v('gaddress'),docs:fd.getAll('docs'),fee:v('fee'),admittedAt:Date.now(),photo:p};
+      await setDoc(doc(db,'admissions',sid),rec);
+      await setDoc(doc(db,'students',sid),{name:rec.name,photo:p,cls,roll,sid,fee:feeText(rec.fee),guardian:rec.guardian||rec.fatherName,gmobile:rec.gmobile,address:rec.address,dob:rec.dob});
+      printAdmission(rec);
+      toast('ভর্তি সম্পন্ন: আইডি '+sid+', রোল '+roll);return;
+    }
     if(act==='result'){
       const x=S.students.find(q=>q.id===v('sid'));if(!x)return toast('শিক্ষার্থী বাছাই করুন');
       await addDoc(collection(db,'notices'),{title:v('pos')+' স্থান অর্জন',body:x.name+' — '+x.cls+', রোল '+x.roll+(v('gpa')?', জিপিএ '+v('gpa'):''),at:Date.now()});
@@ -335,6 +354,7 @@ function studentView(){
     <input name="name" required placeholder="শিক্ষার্থীর নাম">
     <select name="cls">${opts}</select>
     <input type="file" name="photo" accept="image/*" required>
+    <select name="boarding"><option value="আবাসিক">আবাসিক</option><option value="অনাবাসিক">অনাবাসিক</option></select>
     <select name="idmode"><option value="auto">আইডি: অটোমেটিক (১১১ থেকে)</option><option value="manual">আইডি: হাতে লিখব (১ থেকে ১১০)</option></select>
     <input name="manualId" inputmode="numeric" placeholder="হাতে লেখা আইডি (১–১১০)">
     <input name="guardian" required placeholder="অভিভাবকের নাম">
@@ -394,6 +414,106 @@ const VIEWS={
   }
 };
 
+function admissionForm(){
+  const opts=ALL.map(c=>`<option>${esc(c)}</option>`).join('');
+  return `<h2 class="sec">ভর্তি ফর্ম</h2><div class="card"><form data-act="admission">
+    <input name="name" required placeholder="শিক্ষার্থীর নাম">
+    <label class="muted">জন্ম তারিখ</label><input name="dob" type="date" required>
+    <select name="cls">${opts}</select>
+    <input type="file" name="photo" accept="image/*" required>
+    <select name="idmode"><option value="auto">আইডি: অটোমেটিক (১১১ থেকে)</option><option value="manual">আইডি: হাতে লিখব (১ থেকে ১১০)</option></select>
+    <input name="manualId" inputmode="numeric" placeholder="হাতে লেখা আইডি (১–১১০)">
+    <textarea name="address" rows="2" required placeholder="শিক্ষার্থীর ঠিকানা"></textarea>
+    <input name="prevMadrasa" placeholder="আগে কোন মাদ্রাসায় পড়েছে (থাকলে)">
+    <input name="prevClass" placeholder="আগের ক্লাস (থাকলে)">
+    <input name="fatherName" required placeholder="পিতা বা মাতার নাম">
+    <input name="guardian" placeholder="অভিভাবকের নাম (ভিন্ন হলে)">
+    <input name="gmobile" required inputmode="tel" placeholder="অভিভাবকের মোবাইল নম্বর">
+    <textarea name="gaddress" rows="2" placeholder="অভিভাবকের ঠিকানা"></textarea>
+    <div class="muted">জমা দেওয়া কাগজপত্র:</div>
+    <label><input type="checkbox" name="docs" value="জন্ম নিবন্ধন / টিকার কার্ড"> জন্ম নিবন্ধন বা টিকার কার্ড</label>
+    <label><input type="checkbox" name="docs" value="পিতা-মাতার আইডি কার্ডের ফটোকপি"> পিতা-মাতার আইডি কার্ডের ফটোকপি</label>
+    <label><input type="checkbox" name="docs" value="শিক্ষার্থীর ছবি"> শিক্ষার্থীর ছবি</label>
+    <label><input type="checkbox" name="docs" value="একজন অভিভাবক"> একজন অভিভাবক</label>
+    <input name="fee" placeholder="বেতন (হাতে লিখুন, যেমন 500)">
+    <button class="btn" type="submit">ফর্ম সংরক্ষণ ও প্রিন্ট</button>
+  </form></div>`;
+}
+function printAdmission(r){
+  const w=window.open('','_blank');
+  if(!w){toast('প্রিন্ট উইন্ডো খোলা যায়নি, পপ-আপ অনুমতি দিন');return;}
+  const logo=new URL('logo.png',location.href).href;
+  const bn=n=>Number(n).toLocaleString('bn-BD');
+  const today=new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'});
+  const noorani=!/চতুর্থ|পঞ্চম|নাজেরা|হিফজ/.test(r.cls||'');
+  const types=[['নূরানী',noorani],['ইবতেদায়ী',/চতুর্থ|পঞ্চম/.test(r.cls||'')],['হিফজুল কুরআন',/নাজেরা|হিফজ/.test(r.cls||'')]];
+  const docs=['জন্ম নিবন্ধন / টিকার কার্ড','পিতা-মাতার আইডি কার্ডের ফটোকপি','শিক্ষার্থীর ছবি','একজন অভিভাবক'];
+  const f=(label,val,wd)=>`<div class="f" style="width:${wd}"><span>${label}</span><b>${val?esc(val):''}</b></div>`;
+  const cb=(on,t)=>`<span class="cb">${on?'☑':'☐'}</span>${t}`;
+  w.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>ভর্তি ফর্ম ${esc(r.sid)}</title><style>
+  @page{size:A4;margin:10mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{margin:0;font-family:'Kalpurush','Noto Serif Bengali',serif;color:#14231d;font-size:13.5px}
+  .page{position:relative;width:190mm;margin:0 auto;min-height:275mm;display:flex;flex-direction:column}
+  .top{background:#0F4C45;color:#fff;display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:6px 6px 0 0}
+  .lg{width:78px;height:78px;border-radius:50%;background:#fff;object-fit:cover;flex:none;border:3px solid #DDEBE5}
+  .tt{text-align:center;flex:1}
+  .tt h1{font-size:19px;margin:0;font-weight:700}
+  .en{font-size:12px;opacity:.9;margin-top:2px}
+  .ad{font-size:12px;margin-top:4px}
+  .strip{display:flex;justify-content:space-between;align-items:center;background:#C9A24A;color:#1b1b1b;padding:6px 16px;font-weight:700}
+  .strip b{font-size:17px}
+  .types{display:flex;justify-content:space-between;padding:8px 16px;background:#EEF4F2;border-bottom:1px solid #cfd9d5;font-size:13px}
+  .cb{font-size:15px;margin-right:4px}
+  .mid{display:flex;gap:14px;padding:12px 16px 4px}
+  .intro{flex:1;line-height:1.8}
+  .intro p{margin:0 0 4px}
+  .photo{width:112px;height:138px;border:1.5px solid #0F4C45;display:flex;align-items:center;justify-content:center;flex:none}
+  .photo img{width:100%;height:100%;object-fit:cover}
+  .body{padding:4px 16px;flex:1}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .f{display:flex;align-items:flex-end;gap:6px;margin:7px 0}
+  .f span{white-space:nowrap;color:#0F4C45;font-weight:600}
+  .f b{flex:1;border-bottom:1px dotted #555;font-weight:600;padding:0 4px;min-height:20px}
+  .docs{margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px}
+  .note{background:#C9A24A;color:#1b1b1b;text-align:center;font-weight:700;padding:8px;margin:12px 16px 0}
+  .sig{display:flex;justify-content:space-between;gap:14px;background:#0F4C45;color:#fff;padding:16px 16px 14px;margin-top:0}
+  .sig div{width:31%;text-align:center;border-top:1px solid #fff;padding-top:5px;font-size:13px}
+  .wm{position:absolute;left:0;right:0;top:40%;display:flex;justify-content:center;opacity:.06;z-index:-1;pointer-events:none}
+  .wm img{width:60%}
+  </style></head><body><div class="page">
+  <div class="top"><img class="lg" src="${logo}" alt=""><div class="tt">
+    <h1>খানাকুনিয়ারী তা'লীমুল কুরআন নূরানী ও হিফজ মাদ্রাসা</h1>
+    <div class="en">Khanakuniyari Taleemul Quran Nurani o Hifz Madrasa</div>
+    <div class="ad">খানাকুনিয়ারী, কদমতলা, পিরোজপুর সদর · প্রতিষ্ঠিত ২০১৮ · মোবাইল: ০১৩৪০৬০৪৫৫২</div>
+  </div></div>
+  <div class="strip"><span>ফর্ম নং: ____________</span><b>ভর্তি ফর্ম</b><span>তারিখ: ${today}</span></div>
+  <div class="types">${types.map(([t,on])=>cb(on,t)).join('')}${cb(r.boarding!=='অনাবাসিক','আবাসিক')}${cb(r.boarding==='অনাবাসিক','অনাবাসিক')}</div>
+  <div class="mid"><div class="intro">
+    <p>আসসালামু আলাইকুম।</p>
+    <p>মাননীয় মুহতামিম সাহেব,</p>
+    <p>সবিনয় নিবেদন এই যে, নিচের তথ্য অনুযায়ী শিক্ষার্থীকে মাদ্রাসায় ভর্তির জন্য আবেদন পেশ করছি। প্রতিষ্ঠানের নিয়ম মেনে চলার অঙ্গীকার রইল।</p>
+  </div><div class="photo">${r.photo?`<img src="${r.photo}" alt="">`:'ছবি'}</div></div>
+  <div class="body">
+    <div class="row">${f('শিক্ষার্থীর নাম:',r.name,'62%')}${f('আইডি:',r.sid,'34%')}</div>
+    <div class="row">${f('জন্ম তারিখ:',r.dob,'50%')}${f('বয়স:',r.age?bn(r.age)+' বছর':'','46%')}</div>
+    <div class="row">${f('ক্লাস ও রোল:',r.cls+' · রোল '+bn(r.roll),'100%')}</div>
+    <div class="row">${f('পিতা বা মাতার নাম:',r.fatherName,'62%')}${f('মোবাইল:',r.gmobile?bn(r.gmobile):'','34%')}</div>
+    <div class="row">${f('অভিভাবকের নাম:',r.guardian||r.fatherName,'100%')}</div>
+    <div class="row">${f('স্থায়ী ঠিকানা:',r.address,'100%')}</div>
+    <div class="row">${f('বর্তমান ঠিকানা:',r.gaddress||r.address,'100%')}</div>
+    <div class="row">${f('আগের মাদ্রাসা:',r.prevMadrasa,'62%')}${f('আগের ক্লাস:',r.prevClass,'34%')}</div>
+    <div class="row">${f('বেতন (হাতে লেখা):',r.fee,'60%')}${f('ভর্তির তারিখ:',today,'38%')}</div>
+    <div class="docs"><b style="width:100%;color:#0F4C45">জমা দেওয়া কাগজপত্র:</b>${docs.map(d=>cb((r.docs||[]).includes(d),d)).join('')}</div>
+  </div>
+  <div class="note">উপরোক্ত তথ্য সঠিক। প্রতিষ্ঠানের নিয়ম মেনে চলতে অঙ্গীকারবদ্ধ।</div>
+  <div class="sig"><div>অভিভাবকের স্বাক্ষর</div><div>শিক্ষার্থীর স্বাক্ষর</div><div>মুহতামিমের স্বাক্ষর</div></div>
+  <div class="wm"><img src="${logo}" alt=""></div>
+  </div>
+  <script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script>
+  </body></html>`);
+  w.document.close();
+}
 function resultForm(){
   const sopts=S.students.slice().sort((a,b)=>a.cls.localeCompare(b.cls)||a.roll-b.roll).map(x=>`<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.cls)}, রোল ${x.roll})</option>`).join('');
   return `<h2 class="sec">ফলাফল ঘোষণা</h2><div class="card"><p class="muted" style="margin:0 0 6px">ছবি ছাড়া নোটিশ তৈরি হবে।</p><form data-act="result"><select name="sid">${sopts||'<option value="">কোনো শিক্ষার্থী নেই</option>'}</select><select name="pos"><option>প্রথম</option><option>দ্বিতীয়</option><option>তৃতীয়</option></select><input name="gpa" placeholder="জিপিএ (ঐচ্ছিক)"><button class="btn" type="submit">নোটিশ প্রকাশ করুন</button></form></div>`;
@@ -405,6 +525,7 @@ function render(){
   else if(id==='home'){html=home();}
   else if(VIEWS[id]){html=VIEWS[id]();}
   else{id='home';html=home();}
+  if(id==='admission'&&isStaff())html+=admissionForm();
   $('#tabs').innerHTML=TABS.map(t=>`<a href="#${t.id}" ${t.id===id?'aria-current="page"':''}>${svg(t.ic)}<span>${t.label}</span></a>`).join('');
   $('#view').innerHTML=html;
 }
