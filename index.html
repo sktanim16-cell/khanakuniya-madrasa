@@ -153,7 +153,7 @@ html,body{max-width:100%;overflow-x:hidden}
 </div></header>
 <nav class="tabs" id="tabs" aria-label="প্রধান মেনু"></nav>
 <main class="wrap" id="view"><p class="muted">তথ্য লোড হচ্ছে...</p></main>
-<div class="foot">অ্যাপ নির্মাতা: হাফেজ মোঃ ইস্রাফিল তানিম</div>
+<div class="foot">© Islamic Life — Developed by Israfil Tanim.</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
@@ -171,7 +171,7 @@ const CL=[
 ];
 const ALL=CL.flatMap(c=>c.i);
 const MENU=[['admission','ভর্তি'],['class','ক্লাস'],['teacher','শিক্ষক'],['student','শিক্ষার্থী'],['schedule','সময়সূচি'],['facilities','সুযোগ-সুবিধা'],['contact','যোগাযোগ'],['about','পরিচিতি'],['fee','ফি / বেতন'],['notice','নোটিশ']];
-const TABS=[{id:'home',label:'হোম',ic:'home'},{id:'class',label:'ক্লাস',ic:'class'},{id:'profile',label:'প্রোফাইল',ic:'profile'},{id:'notifications',label:'নোটিফিকেশন',ic:'bell'},{id:'notice',label:'নোটিশ',ic:'notice'}];
+const TABS=[{id:'home',label:'হোম',ic:'home'},{id:'class',label:'ক্লাস',ic:'class'},{id:'profile',label:'প্রোফাইল',ic:'profile'},{id:'notifications',label:'নোটিফিকেশন',ic:'bell'},{id:'notice',label:'নোটিশ',ic:'notice'},{id:'developer',label:'ডেভেলপার',ic:'profile'}];
 const IC={
  admission:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
  class:'<path d="M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z"/>',
@@ -385,8 +385,9 @@ const VIEWS={
   student:studentView,
   schedule:()=>`<h2 class="sec">${svg('schedule')}ক্লাসের সময়</h2><div class="card"><div class="row"><span>নূরানী বিভাগ</span><span>সকাল ৮টা — দুপুর ১২:৫০</span></div><div class="row"><span>হিফজুল কুরআন বিভাগ</span><span>সার্বক্ষণিক পাঠদান</span></div></div>`,
   facilities:()=>`<h2 class="sec">${svg('facilities')}সুযোগ-সুবিধা</h2><div class="card"><div class="row"><span>আবাসিক ও অনাবাসিক ব্যবস্থা</span></div><div class="row"><span>ছাত্রদের থাকা ও খাওয়ার ব্যবস্থা</span></div></div>`,
-  contact:()=>`<h2 class="sec">${svg('contact')}যোগাযোগ</h2><div class="card"><p class="muted" style="margin:0 0 8px">তথ্য বিভাগ</p><a class="call" href="tel:01340604552">০১৩৪০৬০৪৫৫২</a></div>`,
+  contact:()=>`<h2 class="sec">${svg('contact')}যোগাযোগ</h2><div class="card"><p class="muted" style="margin:0 0 8px">মাদ্রাসার যোগাযোগ নম্বর</p><a class="call" href="tel:01919559284">০১৯১৯৫৫৯২৮৪</a><br><a class="call" href="tel:01726285452">০১৭২৬-২৮৫৪৫২</a></div>`,
   about:()=>`<h2 class="sec">${svg('about')}পরিচিতি</h2><div class="card"><p>খানাকুনিয়ারী তা'লীমুল কুরআন নূরানী ও হিফজ মাদ্রাসা ২০১৮ সালে প্রতিষ্ঠিত। আল মুকাদ্দাস ফাউন্ডেশনের তত্ত্বাবধানে পরিচালিত।</p><div class="row"><span>প্রতিষ্ঠাতা মুহতামিম</span><span>মাওলানা আব্দুল হালিম ফকির</span></div></div>`,
+  developer:()=>`<h2 class="sec">${svg('profile')}ডেভেলপারের পরিচয়</h2><div class="card" style="max-width:760px;margin:0 auto;padding:18px;text-align:center"><img src="developer-israfil-tanim.jpg" alt="ইস্রাফিল তানিম" style="width:min(220px,65%);aspect-ratio:3/4;object-fit:cover;border-radius:18px;box-shadow:0 8px 24px #0002"><h2 style="margin:14px 0 3px">ইস্রাফিল তানিম (Israfil Tanim)</h2><div style="color:var(--primary,#0F766E);font-weight:700">প্রতিষ্ঠাতা ও প্রধান ডেভেলপার</div><div style="text-align:left;line-height:1.85;margin-top:18px"><h3>ডেভেলপার সম্পর্কে</h3><p>ইস্রাফিল তানিম একজন তরুণ লেখক, কবি, প্রযুক্তিপ্রেমী ও গ্রাফিক্স ডিজাইনার। সাহিত্য, সংস্কৃতি, ইসলামি জ্ঞান এবং প্রযুক্তির প্রতি তাঁর বিশেষ আগ্রহ রয়েছে। সৃজনশীল চিন্তা ও প্রযুক্তির সমন্বয়ে মানুষের কল্যাণে কার্যকর ডিজিটাল সেবা তৈরি করাই তাঁর অন্যতম লক্ষ্য।</p><h3>শিক্ষাগত পরিচয়</h3><ul><li>প্রতিষ্ঠান: পিরোজপুর ফাজিল (ডিগ্রি) মাদরাসা।</li><li>বিভাগ: আলিম।</li><li>পরিচয়: শিক্ষার্থী।</li></ul><h3>কর্মপরিচয়</h3><ul><li>শিক্ষক: খানাকুনিয়ারী তা'লীমুল কুরআন নূরানী ও হিফজ মাদরাসা।</li><li>ইমাম: বায়তুস সালাত জামে মসজিদ।</li><li>দক্ষতা: লেখালেখি, কবিতা, গ্রাফিক্স ডিজাইন ও প্রযুক্তি।</li></ul><h3>আমার লক্ষ্য ও উদ্দেশ্য</h3><p>ইসলামি শিক্ষা, কুরআন-হাদিসের জ্ঞান এবং দৈনন্দিন ইসলামি জীবনচর্চাকে মানুষের কাছে সহজলভ্য করে তোলার উদ্দেশ্যে Islamic Life অ্যাপটি নির্মাণের উদ্যোগ নেওয়া হয়েছে।</p><p>আমার বিশ্বাস, প্রযুক্তি শুধু বিনোদনের মাধ্যম নয়; বরং সঠিক উদ্দেশ্যে ব্যবহার করলে এটি দ্বীনি শিক্ষা ও মানবকল্যাণের গুরুত্বপূর্ণ মাধ্যম হতে পারে।</p><h3>যোগাযোগ</h3><p>Facebook: <a href="https://www.facebook.com/profile.php?id=61584581150543" target="_blank" rel="noopener">ইস্রাফিল তানিমের প্রোফাইল</a></p><p>WhatsApp: <a href="https://wa.me/8801340604552" target="_blank" rel="noopener">+8801340604552</a></p></div><p style="font-weight:700;margin-top:18px">একটি সুন্দর, জ্ঞানসমৃদ্ধ ও কল্যাণমুখী ডিজিটাল সমাজ গড়ার প্রত্যয়ে।</p><div style="border-top:1px solid #ddd;padding-top:12px;color:#777;font-size:13px">© Islamic Life — Developed by Israfil Tanim.</div></div>`,
   fee:()=>`<h2 class="sec">${svg('fee')}মাসিক বেতন ও ভর্তি ফি</h2><div class="card">${ALL.filter(c=>S.fees[c]).map(c=>`<div class="row"><span>${esc(c)}</span><span>${esc(S.fees[c])}</span></div>`).join('')||empty('ফি জানতে তথ্য বিভাগে যোগাযোগ করুন।')}</div>`,
   notice:()=>`<h2 class="sec">${svg('notice')}নোটিশ</h2>${S.notices.map(noteHTML).join('')||empty('এখনো কোনো নোটিশ নেই।')}`,
   notifications:()=>`<h2 class="sec">${svg('bell')}নোটিফিকেশন</h2>${!me.user?empty('নোটিফিকেশন দেখতে লগইন করুন।'):(S.notifications.map(n=>`<div class="card"><b>${esc(n.title)}</b><p style="margin:4px 0 0">${esc(n.body)}</p><small class="muted">${fmt(n.at)}</small></div>`).join('')||empty('কোনো নোটিফিকেশন নেই।'))}`,
