@@ -28,5 +28,29 @@ service cloud.firestore {
     match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
     match /allowed/{email} { allow read, write: if isAdmin(); }
     match /admissions/{id} { allow read, write: if isStaff(); }
+
+    // অভিভাবকের অভিযোগ: জমা দিতে পারবেন সংশ্লিষ্ট লগইন করা অভিভাবক;
+    // দেখতে ও পরিচালনা করতে পারবেন কেবল শিক্ষক/অ্যাডমিন।
+    match /complaints/{id} {
+      allow create: if request.auth != null
+        && role() == 'guardian'
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.studentId == sidOf()
+        && request.resource.data.keys().hasOnly(['uid','guardianName','studentId','subject','message','status','at'])
+        && request.resource.data.status == 'নতুন';
+      allow read: if isStaff();
+      allow update: if isStaff()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.studentId == resource.data.studentId;
+      allow delete: if isAdmin();
+    }
+    match /gallery/{id} {
+      allow read: if resource.data.section != 'personal' || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+    match /galleryCategories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
   }
 }
