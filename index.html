@@ -312,6 +312,7 @@ document.addEventListener('submit',async e=>{
 
 document.addEventListener('click',async e=>{
   if(e.target.closest('[data-guest]')){guestOK=true;go('home');return;}
+  if(e.target.closest('[data-todo]')){toast('এই কাজটি পরের ধাপে যুক্ত হবে');return;}
   const d=e.target.closest('[data-del]');
   if(d){
     if(!confirm('মুছে ফেলতে চান?'))return;
@@ -409,7 +410,7 @@ const VIEWS={
       <div class="card"><b>শিক্ষক নিবন্ধনের অনুমতি</b><form data-act="allowed"><input name="email" type="email" required placeholder="শিক্ষকের ইমেইল"><button class="btn" type="submit">অনুমতি দিন</button></form>
       ${S.allowed.map(a=>`<div class="row"><span>${esc(a.id)}</span><button class="btn light" data-del="allowed" data-id="${esc(a.id)}">মুছুন</button></div>`).join('')}</div>`;
     }
-    if(isStaff())h+=resultForm();
+    if(isStaff())h+=resultForm()+manageBlock();
     return h;
   }
 };
@@ -513,6 +514,10 @@ function printAdmission(r){
   <script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script>
   </body></html>`);
   w.document.close();
+}
+function manageBlock(){
+  const items=['Firestore নিয়ম ও আপলোড','স্বাগতম অংশের নড়াচড়া','শিক্ষার্থীর ছবি কেটে ঠিক করা','শিক্ষার্থীর বিস্তারিত পাতা','অভিভাবককে ফোন','হাজিরা','আইডি কার্ড','স্মৃতির গ্যালারি ও ভিডিও','অভিভাবকের SMS'];
+  return `<h2 class="sec">পরবর্তী কাজ (অ্যাডমিন)</h2><div class="card"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">${items.map((t,i)=>`<button class="btn light" style="justify-self:stretch;text-align:left" data-todo="${i+1}">${i+1}. ${t}</button>`).join('')}</div><p class="muted" style="margin:10px 0 0">বাটনগুলো বসানো হয়েছে। একটি একটি করে কাজ যুক্ত হবে।</p></div>`;
 }
 function resultForm(){
   const sopts=S.students.slice().sort((a,b)=>a.cls.localeCompare(b.cls)||a.roll-b.roll).map(x=>`<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.cls)}, রোল ${x.roll})</option>`).join('');
