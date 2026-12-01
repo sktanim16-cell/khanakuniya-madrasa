@@ -1,4 +1,4 @@
-const V='madrasa-v29';
+const V='madrasa-v31';
 const CORE=['./','./index.html','./logo.png','./manifest.json'];
 const CACHE_HOSTS=['www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com'];
 let SCHED={role:'',list:[],day:''};
