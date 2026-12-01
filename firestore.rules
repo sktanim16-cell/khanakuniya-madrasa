@@ -39,9 +39,5 @@ service cloud.firestore {
       allow read: if isStaff();
       allow create, update: if request.auth != null && request.resource.data.uid == request.auth.uid && id == request.resource.data.nid + '_' + request.auth.uid;
     }
-    match /galleryViews/{id} {
-      allow read: if isStaff();
-      allow create, update: if request.auth != null && request.resource.data.uid == request.auth.uid && id == request.resource.data.gid + '_' + request.auth.uid;
-    }
   }
 }
