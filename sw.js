@@ -1,4 +1,4 @@
-const V='madrasa-v20';
+const V='madrasa-v27';
 const CORE=['./','./index.html','./logo.png','./manifest.json'];
 const CACHE_HOSTS=['www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});

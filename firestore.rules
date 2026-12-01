@@ -28,5 +28,16 @@ service cloud.firestore {
     match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
     match /allowed/{email} { allow read, write: if isAdmin(); }
     match /admissions/{id} { allow read, write: if isStaff(); }
+    match /gallery/{id} { allow read: if true; allow write: if isStaff(); }
+    match /complaints/{id} {
+      allow create: if request.auth != null && role() == 'guardian' && request.resource.data.uid == request.auth.uid && request.resource.data.sid == sidOf();
+      allow read: if isStaff() || (request.auth != null && role() == 'guardian' && resource.data.uid == request.auth.uid);
+      allow update: if isStaff();
+      allow delete: if isAdmin();
+    }
+    match /noticeViews/{id} {
+      allow read: if isStaff();
+      allow create, update: if request.auth != null && request.resource.data.uid == request.auth.uid && id == request.resource.data.nid + '_' + request.auth.uid;
+    }
   }
 }

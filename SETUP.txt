@@ -3,12 +3,13 @@
 
 ১. ফাইল আপলোড
    GitHub repository (sktanim16-cell/khanakuniya-madrasa)-তে এই ফাইলগুলো আপলোড করুন:
-   index.html, logo.png, manifest.json, LICENSE-ReemKufi.txt
+   index.html, sw.js, logo.png, manifest.json, LICENSE-ReemKufi.txt
    Settings > Pages থেকে main / (root) চালু থাকলে ঠিকানা:
    https://sktanim16-cell.github.io/khanakuniya-madrasa/
 
 ২. Firestore নিরাপত্তা নিয়ম
    Firebase Console > Firestore Database > Rules-এ firestore.rules-এর লেখা বসিয়ে Publish করুন।
+   (v27-এ gallery, complaints ও noticeViews নিয়ম যোগ হয়েছে। তাই নতুন firestore.rules আবার Publish করতেই হবে।)
 
 ৩. প্রথম অ্যাডমিন
    Firebase Console > Authentication > Users-এ যে অ্যাকাউন্ট বানিয়েছেন, তার UID কপি করুন।
