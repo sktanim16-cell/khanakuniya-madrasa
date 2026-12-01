@@ -688,7 +688,7 @@ function settingsView(){
   <div class="row"><a href="#notifications">${tr('নোটিফিকেশন দেখুন')} →</a></div></div>
   ${pw}
   <h2 class="sec">${svg('about')}${tr('অ্যাপের তথ্য')}</h2>
-  <div class="card"><div class="row"><span>${tr('সংস্করণ')}</span><span>v29</span></div><div class="row"><span>${tr('প্রতিষ্ঠান')}</span><span>খানাকুনিয়ারী মাদ্রাসা</span></div><div class="row"><span>${tr('ডেভেলপার')}</span><a href="#developer">ইস্রাফিল তানিম</a></div><div class="row"><span>${tr('যোগাযোগ')}</span><a href="tel:01340604552">০১৩৪০৬০৪৫৫২</a></div></div>`;
+  <div class="card"><div class="row"><span>${tr('সংস্করণ')}</span><span>v30</span></div><div class="row"><span>${tr('প্রতিষ্ঠান')}</span><span>খানাকুনিয়ারী মাদ্রাসা</span></div><div class="row"><span>${tr('ডেভেলপার')}</span><a href="#developer">ইস্রাফিল তানিম</a></div></div><h2 class="sec">${svg('contact')}যোগাযোগ</h2><div class="card"><p class="muted" style="margin:0 0 8px">তথ্য বিভাগ</p><a class="call" href="tel:01340604552">☎ কল করুন · ০১৩৪০৬০৪৫৫২</a></div><div class="card"><p class="muted" style="margin:0 0 8px">মুহতামিম</p><a class="call" href="tel:01919559284">☎ কল করুন · ০১৯১৯৫৫৯২৮৪</a></div><div class="card"><p class="muted" style="margin:0 0 8px">মুহতামিম</p><a class="call" href="tel:01726285452">☎ কল করুন · ০১৭২৬-২৮৫৪৫২</a></div>`;
 }
 function studentView(){
   if(me.role==='guardian'){
@@ -733,7 +733,7 @@ const VIEWS={
   student:studentView,
   schedule:()=>`<h2 class="sec">${svg('schedule')}ক্লাসের সময়</h2><div class="card"><div class="row"><span>নূরানী বিভাগ</span><span>সকাল ৮টা — দুপুর ১২:৫০</span></div><div class="row"><span>হিফজুল কুরআন বিভাগ</span><span>সার্বক্ষণিক পাঠদান</span></div></div>`,
   facilities:()=>`<h2 class="sec">${svg('facilities')}সুযোগ-সুবিধা</h2><div class="card"><div class="row"><span>আবাসিক ও অনাবাসিক ব্যবস্থা</span></div><div class="row"><span>ছাত্রদের থাকা ও খাওয়ার ব্যবস্থা</span></div></div>`,
-  contact:()=>`<h2 class="sec">${svg('contact')}যোগাযোগ</h2><div class="card"><p class="muted" style="margin:0 0 8px">তথ্য বিভাগ</p><a class="call" href="tel:01340604552">০১৩৪০৬০৪৫৫২</a></div>`,
+  contact:()=>`<h2 class="sec">${svg('contact')}যোগাযোগ</h2><div class="card"><p class="muted" style="margin:0 0 8px">তথ্য বিভাগ</p><a class="call" href="tel:01340604552">☎ কল করুন · ০১৩৪০৬০৪৫৫২</a></div><div class="card"><p class="muted" style="margin:0 0 8px">মুহতামিম</p><a class="call" href="tel:01919559284">☎ কল করুন · ০১৯১৯৫৫৯২৮৪</a></div><div class="card"><p class="muted" style="margin:0 0 8px">মুহতামিম</p><a class="call" href="tel:01726285452">☎ কল করুন · ০১৭২৬-২৮৫৪৫২</a></div>`,
   about:()=>`<h2 class="sec">${svg('about')}পরিচিতি</h2><div class="card"><p>খানাকুনিয়ারী তা'লীমুল কুরআন নূরানী ও হিফজ মাদ্রাসা ২০১৮ সালে প্রতিষ্ঠিত। আল মুকাদ্দাস ফাউন্ডেশনের তত্ত্বাবধানে পরিচালিত।</p><div class="row"><span>প্রতিষ্ঠাতা মুহতামিম</span><span>মাওলানা আব্দুল হালিম ফকির</span></div></div>`,
   developer:()=>`<div class="card dv-hero dv-rise" style="--d:0s"><div class="dv-photo"><img src="${DEV_PHOTO}" alt="ইস্রাফিল তানিম"></div>
     <div class="dv-top"><h2>ইস্রাফিল তানিম</h2><div class="dv-sub">অ্যাপ নির্মাতা</div>
