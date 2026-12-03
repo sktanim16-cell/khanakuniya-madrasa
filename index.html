@@ -187,6 +187,21 @@ a.card.person:hover{border-color:var(--coffee)}
 .lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
 .badge{background:var(--gold);color:#222;border-radius:999px;padding:2px 10px;font-size:13px}
 details summary{cursor:pointer;color:var(--coffee)}
+.ph-svg svg.i{width:55%;height:55%;stroke-width:1.6}
+.vb{display:inline-flex;vertical-align:middle;margin-left:5px}
+.vb svg{width:18px;height:18px;display:block}
+.vb.blue{color:#1D8CF8}
+.vb.gold{color:var(--gold)}
+.crop-prev{display:block;width:88px;height:88px;border-radius:50%;object-fit:cover;margin:6px auto 10px;border:2px solid var(--latte)}
+.crop-ov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.crop-box{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;width:min(100%,340px);text-align:center}
+.crop-cv{display:block;width:260px;max-width:100%;height:auto;aspect-ratio:1/1;margin:0 auto;border-radius:12px;background:#e9efec;touch-action:none;cursor:grab}
+.crop-z{display:block;margin:12px 0 4px;font-size:14px}
+.crop-z input{padding:0;border:0;background:transparent;width:100%}
+.crop-t{font-size:13px;margin:4px 0 0}
+.crop-btns{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.tform{display:grid;gap:8px;margin-top:8px}
+.tform label{margin-top:4px}
 [data-theme=dark]{--coffee:#1B6B5F;--coffee-d:#0A332E;--latte:#1E3A35;--cream:#0E1715;--ink:#E7EFEC;--mute:#9DB0AA;--line:#2A3D38;--card:#16231F;color-scheme:dark}
 [data-theme=dark] h2.sec,[data-theme=dark] nav.tabs a[aria-current=page],[data-theme=dark] .btn.light,[data-theme=dark] .ph,[data-theme=dark] details summary{color:#CFE9E2}
 [data-theme=dark] .menu svg.i,[data-theme=dark] .cls-grid svg.i{color:#7FD1C0}
@@ -246,7 +261,7 @@ details summary{cursor:pointer;color:var(--coffee)}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,signInAnonymously,deleteUser,updatePassword,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,collection,onSnapshot,query,where,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,collection,onSnapshot,query,where,orderBy,limit,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const app=initializeApp({apiKey:"AIzaSyAUutASQk2CL6UbDVbatWFlBAZiPe9yXwc",authDomain:"khanakuniya-madrasa-2026.firebaseapp.com",projectId:"khanakuniya-madrasa-2026",storageBucket:"khanakuniya-madrasa-2026.firebasestorage.app",messagingSenderId:"470878168902",appId:"1:470878168902:web:f15eb7e877403b9d9da747"});
 const auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache()});
@@ -293,7 +308,7 @@ const fmt=t=>new Date(t).toLocaleDateString('bn-BD',{day:'numeric',month:'long',
 const feeText=v=>/^\d+$/.test(String(v).trim())?'৳'+bn(String(v).trim()):String(v||'ফ্রি');
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)};
 const empty=t=>`<p class="muted">${t}</p>`;
-const avatar=p=>p.photo?`<img class="ph" src="${p.photo}" alt="${esc(p.name)}">`:`<div class="ph" aria-hidden="true">${esc((p.name||'?').charAt(0))}</div>`;
+const avatar=p=>p.photo?`<img class="ph" src="${p.photo}" alt="${esc(p.name)}">`:`<div class="ph ph-svg" aria-hidden="true">${svg('profile')}</div>`;
 const noteHTML=n=>`<div class="note"><b>${esc(n.title)}</b><p style="margin:4px 0 0">${esc(n.body)}</p><small>${fmt(n.at)}</small>${viewsHTML(n)}</div>`;
 function viewsHTML(n){
   if(!isStaff())return '';
@@ -311,7 +326,49 @@ const readImage=(file,max=240,q=0.85)=>new Promise(res=>{
   img.onerror=()=>{URL.revokeObjectURL(u);res('')};img.src=u;
 });
 
-const S={notices:[],notifications:[],teachers:[],students:[],fees:{},allowed:[],gallery:[],complaints:[],views:[],admissions:[],gviews:[],likes:[],settings:{}};
+const VB='<polygon points="12.00,1.60 15.41,3.78 19.35,4.65 20.22,8.59 22.40,12.00 20.22,15.41 19.35,19.35 15.41,20.22 12.00,22.40 8.59,20.22 4.65,19.35 3.78,15.41 1.60,12.00 3.78,8.59 4.65,4.65 8.59,3.78" fill="currentColor"/><path d="M8 12.3l2.6 2.6 5.2-5.3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+const badgeOf=t=>t&&(t.verified==='blue'||t.verified==='gold')?`<span class="vb ${t.verified}" aria-hidden="true"><svg viewBox="0 0 24 24">${VB}</svg></span>`:'';
+// Picks the cropped image if the chosen file was cropped, else reads the raw file.
+const photoFrom=(f,fd,name,max,q)=>{const el=f.querySelector(`input[name="${name}"][data-crop]`);return el&&el.dataset.cropped?Promise.resolve(el.dataset.cropped):readImage(fd.get(name),max,q)};
+function showCropPreview(input){let p=input.parentElement.querySelector('img.crop-prev');if(!p){p=document.createElement('img');p.className='crop-prev';p.alt='';input.insertAdjacentElement('afterend',p)}p.src=input.dataset.cropped}
+function openCropper(input){
+  const file=input.files&&input.files[0];if(!file)return;
+  const u=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(u);buildCropper(input,img)};
+  img.onerror=()=>{URL.revokeObjectURL(u);input.value='';toast('ছবিটি খোলা যায়নি')};
+  img.src=u;
+}
+function buildCropper(input,img){
+  const SZ=260,ov=document.createElement('div');ov.className='crop-ov';
+  ov.innerHTML=`<div class="crop-box" role="dialog" aria-modal="true" aria-label="ছবি কেটে ঠিক করুন"><p class="crop-h"><b>ছবি কেটে ঠিক করুন</b></p><canvas width="${SZ}" height="${SZ}" class="crop-cv"></canvas><label class="crop-z">বড় করুন <input type="range" min="1" max="3" step="0.01" value="1"></label><p class="muted crop-t">ছবিটি টেনে সরান</p><div class="crop-btns"><button type="button" class="btn light" data-c="no">বাতিল</button><button type="button" class="btn" data-c="ok">ঠিক আছে</button></div></div>`;
+  document.body.appendChild(ov);
+  const cv=ov.querySelector('canvas'),ctx=cv.getContext('2d'),zr=ov.querySelector('input[type=range]');
+  const base=Math.max(SZ/img.width,SZ/img.height);
+  let z=1,x=0,y=0,drag=null;
+  const geo=()=>{const s=base*z,w=img.width*s,h=img.height*s,mx=(w-SZ)/2,my=(h-SZ)/2;x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));return{s,w,h,l:(SZ-w)/2+x,t:(SZ-h)/2+y}};
+  const draw=()=>{const g=geo();ctx.clearRect(0,0,SZ,SZ);ctx.drawImage(img,g.l,g.t,g.w,g.h)};
+  cv.addEventListener('pointerdown',e=>{drag={px:e.clientX,py:e.clientY,x0:x,y0:y};try{cv.setPointerCapture(e.pointerId)}catch(err){}});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const k=SZ/cv.getBoundingClientRect().width;x=drag.x0+(e.clientX-drag.px)*k;y=drag.y0+(e.clientY-drag.py)*k;draw()});
+  const up=()=>{drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  zr.addEventListener('input',()=>{z=+zr.value;draw()});
+  ov.addEventListener('click',e=>{
+    const c=e.target.closest('[data-c]');if(!c)return;
+    if(c.dataset.c==='no'){delete input.dataset.cropped;input.value='';ov.remove();return}
+    const g=geo(),out=document.createElement('canvas');out.width=out.height=240;
+    const o=out.getContext('2d');o.fillStyle='#fff';o.fillRect(0,0,240,240);
+    o.drawImage(img,(0-g.l)/g.s,(0-g.t)/g.s,SZ/g.s,SZ/g.s,0,0,240,240);
+    input.dataset.cropped=out.toDataURL('image/jpeg',0.85);
+    showCropPreview(input);ov.remove();
+  });
+  draw();
+}
+document.addEventListener('change',e=>{
+  const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=='file'||!t.hasAttribute('data-crop'))return;
+  delete t.dataset.cropped;const p=t.parentElement&&t.parentElement.querySelector('img.crop-prev');if(p)p.remove();
+  if(t.files&&t.files[0])openCropper(t);
+});
+const tdet=id=>S.tdetails.find(x=>x.id===id)||{};
+const S={notices:[],notifications:[],teachers:[],students:[],fees:{},allowed:[],gallery:[],complaints:[],views:[],admissions:[],gviews:[],likes:[],settings:{},tdetails:[]};
 const me={user:null,role:'',sid:'',child:null};
 let route='home',unsubs=[],guestOK=false;
 const gm=s=>String(s).replace(/[\s-]/g,''),gemail=(s,m)=>s+'-'+m+'@guardian.madrasa';
@@ -483,10 +540,10 @@ function attach(){
     listen(collection(db,'complaints'),s=>S.complaints=docs(s).sort(byAt));
   }
   if(me.role==='guardian')listen(query(collection(db,'complaints'),where('uid','==',me.user.uid)),s=>S.complaints=docs(s).sort(byAt));
-  if(me.role==='admin')listen(collection(db,'allowed'),s=>S.allowed=docs(s));
+  if(me.role==='admin'){listen(collection(db,'allowed'),s=>S.allowed=docs(s));listen(collection(db,'teacherDetails'),s=>S.tdetails=docs(s));}
 }
 onAuthStateChanged(auth,async u=>{
-  me.anon=u&&u.isAnonymous?u:null;if(me.anon)u=null;me.user=u;me.role='';me.sid='';me.child=null;S.students=[];S.complaints=[];S.views=[];S.admissions=[];S.gviews=[];
+  me.anon=u&&u.isAnonymous?u:null;if(me.anon)u=null;me.user=u;me.role='';me.sid='';me.child=null;S.students=[];S.complaints=[];S.views=[];S.admissions=[];S.gviews=[];S.tdetails=[];
   if(u){
     const s=await getDoc(doc(db,'users',u.uid)).catch(()=>null);
     if(s&&s.exists()){me.role=s.data().role||'';me.sid=String(s.data().sid||'');}
@@ -517,7 +574,7 @@ document.addEventListener('submit',async e=>{
     }
     if(act==='allowed'){await setDoc(doc(db,'allowed',v('email').toLowerCase()),{role:'teacher'});toast('শিক্ষককে অনুমতি দেওয়া হয়েছে');return;}
     if(act==='admission'){
-      const p=await readImage(fd.get('photo'));if(!p)return toast('ছবি আবশ্যক');
+      const p=await photoFrom(f,fd,'photo');
       const now=new Date(),dob=new Date(v('dob'));
       let age=now.getFullYear()-dob.getFullYear();const mm=now.getMonth()-dob.getMonth();if(mm<0||(mm===0&&now.getDate()<dob.getDate()))age--;
       if(!(age>=4))return toast('সর্বনিম্ন বয়স ৪ বছর। এই শিক্ষার্থীর বয়স '+age+' বছর');
@@ -544,12 +601,28 @@ document.addEventListener('submit',async e=>{
     if(act==='exam'){await setDoc(doc(db,'settings','exam'),{from:v('from'),to:v('to')});toast('পরীক্ষার সময়কাল সংরক্ষিত হয়েছে');return;}
     if(act==='notification'){await addDoc(collection(db,'notifications'),{title:v('title'),body:v('body'),at:Date.now()});toast('নোটিফিকেশন পাঠানো হয়েছে');return;}
     if(act==='fee'){await setDoc(doc(db,'settings','fees'),{[v('cls')]:feeText(v('amt'))},{merge:true});toast('ফি সংরক্ষিত হয়েছে');return;}
-    if(act==='teacher'){
-      const p=await readImage(fd.get('photo'));if(!p)return toast('ছবি আবশ্যক');
-      await addDoc(collection(db,'teachers'),{name:v('name'),role:v('role'),photo:p});toast('শিক্ষক যোগ হয়েছে');return;
+    if(act==='teacher'||act==='teacherEdit'){
+      const isEdit=act==='teacherEdit',id=isEdit?v('id'):'';
+      const name=v('name'),role=v('role'),address=v('address'),phoneRaw=v('phone');
+      if(!name||!role||!phoneRaw||!address)return toast('নাম, পদবি, ফোন নম্বর ও সম্পূর্ণ ঠিকানা আবশ্যক');
+      const phone=telNum(phoneRaw).replace(/^\+?880/,'0');
+      if(!/^01[3-9]\d{8}$/.test(phone))return toast('ফোন নম্বরটি সঠিক নয় (যেমন 01XXXXXXXXX)');
+      const email=v('email').toLowerCase();
+      if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return toast('ইমেইল ঠিকানা সঠিক নয়');
+      const verified=['blue','gold'].includes(v('verified'))?v('verified'):'';
+      const prev=isEdit?S.teachers.find(t=>t.id===id):null;
+      let photo=prev&&prev.photo?prev.photo:'';
+      const np=await photoFrom(f,fd,'photo');
+      if(np)photo=np;else if(fd.get('removePhoto')==='1')photo='';
+      const ref=isEdit?doc(db,'teachers',id):doc(collection(db,'teachers'));
+      const b=writeBatch(db);
+      b.set(ref,{name,role,photo,verified,qualification:v('qualification')});
+      b.set(doc(db,'teacherDetails',ref.id),{phone,address,dob:v('dob'),joinDate:v('joinDate'),email,blood:v('blood'),personal:v('personal'),other:v('other')});
+      await b.commit();
+      toast(isEdit?'শিক্ষকের তথ্য বদলানো হয়েছে':'শিক্ষক যোগ হয়েছে');return;
     }
     if(act==='student'){
-      const p=await readImage(fd.get('photo'));if(!p)return toast('ছবি আবশ্যক');
+      const p=await photoFrom(f,fd,'photo');
       const cls=v('cls');let sid;
       if(fd.get('idmode')==='manual'){
         const n=parseInt(v('manualId'),10);
@@ -586,7 +659,7 @@ document.addEventListener('submit',async e=>{
       await updatePassword(me.user,v('new'));f.reset();toast('পাসওয়ার্ড বদলানো হয়েছে');return;
     }
     if(act==='editStudent'){
-      const up={};const p=await readImage(fd.get('photo'));
+      const up={};const p=await photoFrom(f,fd,'photo');
       if(v('name'))up.name=v('name');
       if(v('address'))up.address=v('address');
       if(v('fee'))up.fee=feeText(v('fee'));
@@ -623,7 +696,7 @@ document.addEventListener('click',async e=>{
   const d=e.target.closest('[data-del]');
   if(d){
     if(!confirm('মুছে ফেলতে চান?'))return;
-    try{await deleteDoc(doc(db,d.dataset.del,d.dataset.id));toast('মুছে ফেলা হয়েছে')}catch(err){toast('মুছতে পারেননি')}
+    try{if(d.dataset.del==='teachers'){const b=writeBatch(db);b.delete(doc(db,'teachers',d.dataset.id));b.delete(doc(db,'teacherDetails',d.dataset.id));await b.commit()}else await deleteDoc(doc(db,d.dataset.del,d.dataset.id));toast('মুছে ফেলা হয়েছে')}catch(err){toast('মুছতে পারেননি')}
     return;
   }
   const a=e.target.closest('a[href^="#"]');if(!a)return;
@@ -677,7 +750,7 @@ function admissionList(){
 }
 function galleryView(){
   const form=isStaff()?`<div class="card"><b>নতুন ছবি যোগ</b><form data-act="gallery"><input type="file" name="photo" accept="image/*" required><input name="caption" placeholder="ছবির লেখা (ঐচ্ছিক)"><button class="btn" type="submit">যোগ করুন</button></form><small class="muted">ছবি নিজে থেকেই ছোট হয়ে সংরক্ষণ হবে।</small></div>`:'';
-  return `<h2 class="sec">${svg('gallery')}${tr('স্মৃতির গ্যালারি')}</h2>${form}<div class="gal">${S.gallery.map(g=>`<figure><img data-zoom loading="lazy" src="${esc(g.photo)}" alt="${esc(g.caption||'স্মৃতির ছবি')}">${g.caption?`<figcaption>${esc(g.caption)}</figcaption>`:''}<div class="row" style="padding:0 8px 8px;gap:8px"><button class="btn light" data-like="${esc(g.id)}" type="button">${liked(g.id)?'❤️':'🤍'} ${bn(S.likes.filter(x=>x.gid===g.id).length)}</button><button class="btn light" data-share="${esc(g.id)}" type="button">শেয়ার</button><button class="btn light" data-copy="${esc(g.id)}" type="button">কপি</button></div>${isStaff()?`<span class="vc" title="কতজন দেখেছেন">${svg('profile')}${S.gviews.filter(v=>v.gid===g.id).length} জন দেখেছেন</span><br>`:''}${isStaff()?`<button class="btn light" style="margin:0 8px 8px" data-del="gallery" data-id="${esc(g.id)}">মুছুন</button>`:''}</figure>`).join('')}</div>${S.gallery.length?'':empty('এখনো কোনো ছবি নেই।')}`;
+  return `<h2 class="sec">${svg('gallery')}${tr('স্মৃতির গ্যালারি')}</h2>${form}<div class="gal">${S.gallery.map(g=>`<figure><img data-zoom loading="lazy" src="${esc(g.photo)}" alt="${esc(g.caption||'স্মৃতির ছবি')}">${g.caption?`<figcaption>${esc(g.caption)}</figcaption>`:''}<div class="row" style="padding:0 8px 8px;gap:8px"><button class="btn light" data-like="${esc(g.id)}" type="button">${liked(g.id)?'❤️':'🤍'} ${bn(S.likes.filter(x=>x.gid===g.id).length)}</button><button class="btn light" data-copy="${esc(g.id)}" type="button">কপি</button><button class="btn light" data-share="${esc(g.id)}" type="button">শেয়ার</button></div>${isStaff()?`<span class="vc" title="কতজন দেখেছেন">${svg('profile')}${S.gviews.filter(v=>v.gid===g.id).length} জন দেখেছেন</span><br>`:''}${isStaff()?`<button class="btn light" style="margin:0 8px 8px" data-del="gallery" data-id="${esc(g.id)}">মুছুন</button>`:''}</figure>`).join('')}</div>${S.gallery.length?'':empty('এখনো কোনো ছবি নেই।')}`;
 }
 function complaintsView(){
   const H=`<h2 class="sec">${svg('complaints')}${tr('অভিযোগ ও উত্তর')}</h2>`;
@@ -701,7 +774,7 @@ function settingsView(){
   <div class="row"><a href="#notifications">${tr('নোটিফিকেশন দেখুন')} →</a></div></div>
   ${pw}
   <h2 class="sec">${svg('about')}${tr('অ্যাপের তথ্য')}</h2>
-  <div class="card"><div class="row"><span>${tr('সংস্করণ')}</span><span>v30</span></div><div class="row"><span>${tr('প্রতিষ্ঠান')}</span><span>খানাকুনিয়ারী মাদ্রাসা</span></div><div class="row"><span>${tr('ডেভেলপার')}</span><a href="#developer">ইস্রাফিল তানিম</a></div></div><h2 class="sec">${svg('contact')}যোগাযোগ</h2><div class="card"><p class="muted" style="margin:0 0 8px">তথ্য বিভাগ</p><a class="call" href="tel:01340604552">☎ কল করুন · ০১৩৪০৬০৪৫৫২</a></div><div class="card"><p class="muted" style="margin:0 0 8px">মুহতামিম</p><a class="call" href="tel:01919559284">☎ কল করুন · ০১৯১৯৫৫৯২৮৪</a></div><div class="card"><p class="muted" style="margin:0 0 8px">মুহতামিম</p><a class="call" href="tel:01726285452">☎ কল করুন · ০১৭২৬-২৮৫৪৫২</a></div>`;
+  <div class="card"><div class="row"><span>${tr('সংস্করণ')}</span><span>v31</span></div><div class="row"><span>${tr('প্রতিষ্ঠান')}</span><span>খানাকুনিয়ারী মাদ্রাসা</span></div><div class="row"><span>${tr('ডেভেলপার')}</span><a href="#developer">ইস্রাফিল তানিম</a></div></div><h2 class="sec">${svg('contact')}যোগাযোগ</h2><div class="card"><p class="muted" style="margin:0 0 8px">তথ্য বিভাগ</p><a class="call" href="tel:01340604552">☎ কল করুন · ০১৩৪০৬০৪৫৫২</a></div><div class="card"><p class="muted" style="margin:0 0 8px">মুহতামিম</p><a class="call" href="tel:01919559284">☎ কল করুন · ০১৯১৯৫৫৯২৮৪</a></div><div class="card"><p class="muted" style="margin:0 0 8px">মুহতামিম</p><a class="call" href="tel:01726285452">☎ কল করুন · ০১৭২৬-২৮৫৪৫২</a></div>`;
 }
 function studentView(){
   if(me.role==='guardian'){
@@ -715,7 +788,7 @@ function studentView(){
   <div class="card"><form data-act="student">
     <input name="name" required placeholder="শিক্ষার্থীর নাম">
     <select name="cls">${opts}</select>
-    <input type="file" name="photo" accept="image/*" required>
+    <input type="file" name="photo" accept="image/*" data-crop><small class="muted">ছবি ঐচ্ছিক। দিলে কেটে ঠিক করা যাবে। না দিলে প্রোফাইল আইকন দেখাবে।</small>
     <select name="boarding"><option value="আবাসিক">আবাসিক</option><option value="অনাবাসিক">অনাবাসিক</option></select>
     <select name="idmode"><option value="auto">আইডি: অটোমেটিক (১১১ থেকে)</option><option value="manual">আইডি: হাতে লিখব (১ থেকে ১১০)</option></select>
     <input name="manualId" inputmode="numeric" placeholder="হাতে লেখা আইডি (১–১১০)">
@@ -731,7 +804,7 @@ function studentView(){
     <input name="name" placeholder="নতুন নাম (খালি রাখলে বদলাবে না)">
     <input name="fee" placeholder="নতুন বেতন, যেমন 500">
     <input name="address" placeholder="নতুন ঠিকানা">
-    <input type="file" name="photo" accept="image/*">
+    <input type="file" name="photo" accept="image/*" data-crop><small class="muted">নতুন ছবি দিলে কেটে ঠিক করা যাবে।</small>
     <button class="btn" type="submit">বদলান</button>
   </form></div>
   <h2 class="sec">শিক্ষার্থী মুছুন</h2>
@@ -754,7 +827,7 @@ const VIEWS={
     <div class="row"><span>জন্ম নিবন্ধন, না থাকলে টিকার কার্ড</span></div><div class="row"><span>পিতা-মাতার আইডি কার্ডের ফটোকপি</span></div>
     <div class="row"><span>শিক্ষার্থীর স্ট্যাম্প সাইজের ১ কপি ও পাসপোর্ট সাইজের ২ কপি ছবি</span></div><div class="row"><span>একজন অভিভাবক</span></div></div>`,
   class:()=>`<h2 class="sec">${svg('class')}ক্লাস সমূহ</h2><div class="cls-grid">${ALL.map((c,i)=>`<a href="#class-${i}">${svg('class')}<span>${esc(c)}</span><small>${bn(S.students.filter(x=>x.cls===c).length)} জন</small></a>`).join('')}</div>`,
-  teacher:()=>`<h2 class="sec">${svg('teacher')}শিক্ষকমণ্ডলী</h2>${S.teachers.length?`<div class="people">${S.teachers.map(t=>`<div class="card person">${avatar(t)}<b>${esc(t.name)}</b><small>${esc(t.role)}</small></div>`).join('')}</div>`:empty('শীঘ্রই যুক্ত হবে।')}`,
+  teacher:()=>`<h2 class="sec">${svg('teacher')}শিক্ষকমণ্ডলী</h2>${S.teachers.length?`<div class="people">${S.teachers.map(t=>`<div class="card person">${avatar(t)}<b>${esc(t.name)}${badgeOf(t)}</b><small>${esc(t.role)}</small>${me.role&&t.qualification?`<small>${esc(t.qualification)}</small>`:''}</div>`).join('')}</div>`:empty('শীঘ্রই যুক্ত হবে।')}`,
   student:studentView,
   schedule:()=>`<h2 class="sec">${svg('schedule')}ক্লাসের সময়</h2><div class="card"><div class="row"><span>নূরানী বিভাগ</span><span>সকাল ৮টা — দুপুর ১২:৫০</span></div><div class="row"><span>হিফজুল কুরআন বিভাগ</span><span>সার্বক্ষণিক পাঠদান</span></div></div>`,
   facilities:()=>`<h2 class="sec">${svg('facilities')}সুযোগ-সুবিধা</h2><div class="card"><div class="row"><span>আবাসিক ও অনাবাসিক ব্যবস্থা</span></div><div class="row"><span>ছাত্রদের থাকা ও খাওয়ার ব্যবস্থা</span></div></div>`,
@@ -791,12 +864,11 @@ const VIEWS={
       <div class="card"><b>নোটিফিকেশন পাঠান</b><form data-act="notification"><input name="title" required placeholder="শিরোনাম"><textarea name="body" rows="2" required placeholder="বার্তা"></textarea><button class="btn" type="submit">পাঠান</button></form></div>
       <h2 class="sec">অ্যাডমিন: ফি ও শিক্ষক</h2>
       <div class="card"><b>ক্লাস অনুযায়ী ফি</b><form data-act="fee"><select name="cls">${opts}</select><input name="amt" required inputmode="numeric" placeholder="যেমন 500"><button class="btn" type="submit">সংরক্ষণ</button></form></div>
-      <div class="card"><b>শিক্ষক যোগ</b><form data-act="teacher"><input name="name" required placeholder="নাম"><input name="role" required placeholder="পদবি / বিষয়"><input type="file" name="photo" accept="image/*" required><button class="btn" type="submit">যোগ করুন</button></form>
-      ${S.teachers.map(t=>`<div class="row"><span>${esc(t.name)}</span><button class="btn light" data-del="teachers" data-id="${esc(t.id)}">মুছুন</button></div>`).join('')}</div>
+      ${teacherAdminBlock()}
       <div class="card"><b>শিক্ষক নিবন্ধনের অনুমতি</b><form data-act="allowed"><input name="email" type="email" required placeholder="শিক্ষকের ইমেইল"><button class="btn" type="submit">অনুমতি দিন</button></form>
       ${S.allowed.map(a=>`<div class="row"><span>${esc(a.id)}</span><button class="btn light" data-del="allowed" data-id="${esc(a.id)}">মুছুন</button></div>`).join('')}</div>`;
     }
-    if(isStaff())h+=resultForm()+manageBlock();
+    if(isStaff())h+=`<div class="card"><a class="btn" href="#student">নতুন শিক্ষার্থী যোগ করুন</a></div>`+resultForm()+manageBlock();
     return h;
   }
 };
@@ -847,7 +919,7 @@ function admissionForm(){
     <input name="name" required placeholder="শিক্ষার্থীর নাম">
     <label class="muted">জন্ম তারিখ</label><input name="dob" type="date" required>
     <select name="cls">${opts}</select>
-    <input type="file" name="photo" accept="image/*" required>
+    <input type="file" name="photo" accept="image/*" data-crop><small class="muted">ছবি ঐচ্ছিক। দিলে কেটে ঠিক করা যাবে। না দিলে প্রোফাইল আইকন দেখাবে।</small>
     <select name="idmode"><option value="auto">আইডি: অটোমেটিক (১১১ থেকে)</option><option value="manual">আইডি: হাতে লিখব (১ থেকে ১১০)</option></select>
     <input name="manualId" inputmode="numeric" placeholder="হাতে লেখা আইডি (১–১১০)">
     <textarea name="address" rows="2" required placeholder="শিক্ষার্থীর ঠিকানা"></textarea>
@@ -950,6 +1022,32 @@ function printAdmission(r){
 function manageBlock(){
   const items=['হাজিরা','আইডি কার্ড','গ্যালারিতে ভিডিও','অভিভাবকের SMS'];
   return `<h2 class="sec">পরবর্তী কাজ (অ্যাডমিন)</h2><div class="card"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">${items.map((t,i)=>`<button class="btn light" style="justify-self:stretch;text-align:left" data-todo="${i+1}">${i+1}. ${t}</button>`).join('')}</div><p class="muted" style="margin:10px 0 0">বাটনগুলো বসানো হয়েছে। একটি একটি করে কাজ যুক্ত হবে।</p></div>`;
+}
+function teacherForm(t,d,act){
+  const T=t||{},D=d||{},edit=!!t,e=x=>esc(x??'');
+  const lab=(txt)=>`<label class="muted">${txt}</label>`;
+  const opt=(k,l)=>`<option value="${k}"${(T.verified||'')===k?' selected':''}>${l}</option>`;
+  return `<form data-act="${act}" class="tform">${edit?`<input type="hidden" name="id" value="${e(T.id)}">`:''}
+    <input name="name" required placeholder="শিক্ষকের নাম *" value="${e(T.name)}">
+    <input name="role" required placeholder="পদবি *" value="${e(T.role)}">
+    <input name="phone" required inputmode="tel" placeholder="ফোন নম্বর * (যেমন 01XXXXXXXXX)" value="${e(D.phone)}">
+    <textarea name="address" required rows="2" placeholder="সম্পূর্ণ ঠিকানা *">${e(D.address)}</textarea>
+    <input type="file" name="photo" accept="image/*" data-crop><small class="muted">ছবি ঐচ্ছিক। দিলে কেটে ঠিক করা যাবে।</small>
+    ${edit&&T.photo?`<label class="muted"><input type="checkbox" name="removePhoto" value="1" style="width:auto"> ছবি সরিয়ে দিন</label>`:''}
+    <input name="qualification" placeholder="শিক্ষাগত যোগ্যতা" value="${e(T.qualification)}">
+    ${lab('যোগদানের তারিখ')}<input name="joinDate" type="date" value="${e(D.joinDate)}">
+    ${lab('জন্ম তারিখ')}<input name="dob" type="date" value="${e(D.dob)}">
+    <input name="email" type="email" placeholder="ইমেইল" value="${e(D.email)}">
+    <input name="blood" placeholder="রক্তের গ্রুপ" value="${e(D.blood)}">
+    <textarea name="personal" rows="2" placeholder="ব্যক্তিগত তথ্য">${e(D.personal)}</textarea>
+    <textarea name="other" rows="2" placeholder="অন্যান্য তথ্য">${e(D.other)}</textarea>
+    ${lab('ভেরিফাই ব্যাজ (শুধু অ্যাডমিন)')}<select name="verified">${opt('','ব্যাজ নেই')}${opt('blue','নীল টিক')}${opt('gold','সোনালি টিক')}</select>
+    <button class="btn" type="submit">${edit?'তথ্য সংরক্ষণ':'শিক্ষক যোগ করুন'}</button></form>`;
+}
+function teacherAdminBlock(){
+  const add=`<div class="card"><b>নতুন শিক্ষক যোগ</b><p class="muted" style="margin:4px 0 10px">নাম, পদবি, ফোন নম্বর ও সম্পূর্ণ ঠিকানা আবশ্যক। বাকি তথ্য ঐচ্ছিক।</p>${teacherForm(null,null,'teacher')}</div>`;
+  const list=S.teachers.map(t=>{const d=tdet(t.id);return `<div class="card"><div class="sd">${avatar(t)}<div class="sd-n"><b>${esc(t.name)}${badgeOf(t)}</b><div class="muted">${esc(t.role)}</div><small class="muted">${esc(d.phone||'ফোন নম্বর নেই, যোগ করুন')}</small></div><button class="btn light" data-del="teachers" data-id="${esc(t.id)}">মুছুন</button></div><details style="margin-top:10px"><summary>সম্পাদনা, ছবি ও ব্যাজ</summary>${teacherForm(t,d,'teacherEdit')}</details></div>`}).join('')||empty('এখনো কোনো শিক্ষক যোগ হয়নি।');
+  return add+list;
 }
 function resultForm(){
   const sopts=S.students.slice().sort((a,b)=>a.cls.localeCompare(b.cls)||a.roll-b.roll).map(x=>`<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.cls)}, রোল ${x.roll})</option>`).join('');
