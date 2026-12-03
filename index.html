@@ -827,7 +827,7 @@ const VIEWS={
     <div class="row"><span>জন্ম নিবন্ধন, না থাকলে টিকার কার্ড</span></div><div class="row"><span>পিতা-মাতার আইডি কার্ডের ফটোকপি</span></div>
     <div class="row"><span>শিক্ষার্থীর স্ট্যাম্প সাইজের ১ কপি ও পাসপোর্ট সাইজের ২ কপি ছবি</span></div><div class="row"><span>একজন অভিভাবক</span></div></div>`,
   class:()=>`<h2 class="sec">${svg('class')}ক্লাস সমূহ</h2><div class="cls-grid">${ALL.map((c,i)=>`<a href="#class-${i}">${svg('class')}<span>${esc(c)}</span><small>${bn(S.students.filter(x=>x.cls===c).length)} জন</small></a>`).join('')}</div>`,
-  teacher:()=>`<h2 class="sec">${svg('teacher')}শিক্ষকমণ্ডলী</h2>${S.teachers.length?`<div class="people">${S.teachers.map(t=>`<div class="card person">${avatar(t)}<b>${esc(t.name)}${badgeOf(t)}</b><small>${esc(t.role)}</small>${me.role&&t.qualification?`<small>${esc(t.qualification)}</small>`:''}</div>`).join('')}</div>`:empty('শীঘ্রই যুক্ত হবে।')}`,
+  teacher:()=>`<h2 class="sec">${svg('teacher')}শিক্ষকমণ্ডলী</h2>${S.teachers.length?`<div class="people">${S.teachers.map(t=>`<a class="card person" href="#teacher-${esc(t.id)}" style="display:block;text-decoration:none;color:inherit">${avatar(t)}<b>${esc(t.name)}${badgeOf(t)}</b><small>${esc(t.role)}</small>${me.role&&t.qualification?`<small>${esc(t.qualification)}</small>`:''}</a>`).join('')}</div>`:empty('শীঘ্রই যুক্ত হবে।')}`,
   student:studentView,
   schedule:()=>`<h2 class="sec">${svg('schedule')}ক্লাসের সময়</h2><div class="card"><div class="row"><span>নূরানী বিভাগ</span><span>সকাল ৮টা — দুপুর ১২:৫০</span></div><div class="row"><span>হিফজুল কুরআন বিভাগ</span><span>সার্বক্ষণিক পাঠদান</span></div></div>`,
   facilities:()=>`<h2 class="sec">${svg('facilities')}সুযোগ-সুবিধা</h2><div class="card"><div class="row"><span>আবাসিক ও অনাবাসিক ব্যবস্থা</span></div><div class="row"><span>ছাত্রদের থাকা ও খাওয়ার ব্যবস্থা</span></div></div>`,
@@ -1044,6 +1044,17 @@ function teacherForm(t,d,act){
     ${lab('ভেরিফাই ব্যাজ (শুধু অ্যাডমিন)')}<select name="verified">${opt('','ব্যাজ নেই')}${opt('blue','নীল টিক')}${opt('gold','সোনালি টিক')}</select>
     <button class="btn" type="submit">${edit?'তথ্য সংরক্ষণ':'শিক্ষক যোগ করুন'}</button></form>`;
 }
+function teacherDetail(id){
+  const t=S.teachers.find(x=>x.id===id);
+  if(!t)return `<h2 class="sec">${svg('teacher')}শিক্ষক</h2>${empty('শিক্ষককে খুঁজে পাওয়া যায়নি।')}<p><a href="#teacher">← শিক্ষকমণ্ডলী</a></p>`;
+  const d=me.role==='admin'?tdet(id):{};
+  const r=(k,v)=>v?`<div class="row"><span>${k}</span><span>${esc(v)}</span></div>`:'';
+  const tel=telNum(d.phone);
+  const call=me.role==='admin'&&tel?`<a class="call round" href="tel:${esc(tel)}" aria-label="ফোন করুন">${svg('contact')}</a>`:'';
+  return `<div class="card sd big">${avatar(t)}<div class="sd-n"><b>${esc(t.name)}${badgeOf(t)}</b><div class="muted">${esc(t.role)}</div></div>${call}</div>
+  <div class="card">${r('শিক্ষাগত যোগ্যতা',me.role?t.qualification:'')}${me.role==='admin'?r('ফোন',d.phone)+r('ঠিকানা',d.address)+r('যোগদানের তারিখ',d.joinDate)+r('জন্ম তারিখ',d.dob)+r('ইমেইল',d.email)+r('রক্তের গ্রুপ',d.blood)+r('ব্যক্তিগত তথ্য',d.personal)+r('অন্যান্য তথ্য',d.other):''}</div>
+  <p style="margin-top:12px"><a href="#teacher">← শিক্ষকমণ্ডলী</a></p>`;
+}
 function teacherAdminBlock(){
   const add=`<div class="card"><b>নতুন শিক্ষক যোগ</b><p class="muted" style="margin:4px 0 10px">নাম, পদবি, ফোন নম্বর ও সম্পূর্ণ ঠিকানা আবশ্যক। বাকি তথ্য ঐচ্ছিক।</p>${teacherForm(null,null,'teacher')}</div>`;
   const list=S.teachers.map(t=>{const d=tdet(t.id);return `<div class="card"><div class="sd">${avatar(t)}<div class="sd-n"><b>${esc(t.name)}${badgeOf(t)}</b><div class="muted">${esc(t.role)}</div><small class="muted">${esc(d.phone||'ফোন নম্বর নেই, যোগ করুন')}</small></div><button class="btn light" data-del="teachers" data-id="${esc(t.id)}">মুছুন</button></div><details style="margin-top:10px"><summary>সম্পাদনা, ছবি ও ব্যাজ</summary>${teacherForm(t,d,'teacherEdit')}</details></div>`}).join('')||empty('এখনো কোনো শিক্ষক যোগ হয়নি।');
@@ -1055,8 +1066,9 @@ function resultForm(){
 }
 function render(){
   let id=route,html;
-  const cm=id.match(/^class-(\d+)$/),sm=id.match(/^student-(.+)$/);
+  const cm=id.match(/^class-(\d+)$/),sm=id.match(/^student-(.+)$/),tm=id.match(/^teacher-(.+)$/);
   if(cm){id='class';html=classDetail(+cm[1]);}
+  else if(tm){id='teacher';html=teacherDetail(tm[1]);}
   else if(sm){id='class';html=studentDetail(sm[1]);}
   else if(id==='home'){html=home();markSeen(S.notices.slice(0,2));}
   else if(VIEWS[id]){if(id==='gallery'){ensureGallery();markGallerySeen(S.gallery);}if(id==='notice')markSeen(S.notices);html=VIEWS[id]();}
