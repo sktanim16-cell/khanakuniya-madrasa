@@ -245,7 +245,7 @@ details summary{cursor:pointer;color:var(--coffee)}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,updatePassword,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,signInAnonymously,deleteUser,updatePassword,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,collection,onSnapshot,query,where,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const app=initializeApp({apiKey:"AIzaSyAUutASQk2CL6UbDVbatWFlBAZiPe9yXwc",authDomain:"khanakuniya-madrasa-2026.firebaseapp.com",projectId:"khanakuniya-madrasa-2026",storageBucket:"khanakuniya-madrasa-2026.firebasestorage.app",messagingSenderId:"470878168902",appId:"1:470878168902:web:f15eb7e877403b9d9da747"});
@@ -311,15 +311,18 @@ const readImage=(file,max=240,q=0.85)=>new Promise(res=>{
   img.onerror=()=>{URL.revokeObjectURL(u);res('')};img.src=u;
 });
 
-const S={notices:[],notifications:[],teachers:[],students:[],fees:{},allowed:[],gallery:[],complaints:[],views:[],admissions:[],gviews:[],settings:{}};
+const S={notices:[],notifications:[],teachers:[],students:[],fees:{},allowed:[],gallery:[],complaints:[],views:[],admissions:[],gviews:[],likes:[],settings:{}};
 const me={user:null,role:'',sid:'',child:null};
 let route='home',unsubs=[],guestOK=false;
+const gm=s=>String(s).replace(/[\s-]/g,''),gemail=(s,m)=>s+'-'+m+'@guardian.madrasa';
+const myUid=()=>(me.user||me.anon||{}).uid,liked=g=>S.likes.some(x=>x.gid===g&&x.uid===myUid());
+let LTAB=(()=>{try{return localStorage.getItem('ltab')||'guardian'}catch(e){return 'guardian'}})();
 const isStaff=()=>me.role==='admin'||me.role==='teacher';
 
 const typing=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'&&a.value&&$('#view').contains(a))};
 function listen(q,fn){unsubs.push(onSnapshot(q,s=>{fn(s);if(!typing())render()},()=>{}))}
 let galleryOn=false,known=null;const marked=new Set();
-function ensureGallery(){if(galleryOn)return;galleryOn=true;listen(query(collection(db,'gallery'),orderBy('at','desc'),limit(40)),s=>S.gallery=docs(s));}
+function ensureGallery(){if(galleryOn)return;galleryOn=true;listen(query(collection(db,'gallery'),orderBy('at','desc'),limit(40)),s=>S.gallery=docs(s));listen(collection(db,'galleryLikes'),s=>S.likes=docs(s));}
 function alertNew(){
   const cur=new Set(S.notices.map(n=>n.id));
   if(known&&ALERT&&!isStaff())S.notices.filter(n=>!known.has(n.id)&&Date.now()-(n.at||0)<3e5).forEach(n=>{
@@ -483,12 +486,13 @@ function attach(){
   if(me.role==='admin')listen(collection(db,'allowed'),s=>S.allowed=docs(s));
 }
 onAuthStateChanged(auth,async u=>{
-  me.user=u;me.role='';me.sid='';me.child=null;S.students=[];S.complaints=[];S.views=[];S.admissions=[];S.gviews=[];
+  me.anon=u&&u.isAnonymous?u:null;if(me.anon)u=null;me.user=u;me.role='';me.sid='';me.child=null;S.students=[];S.complaints=[];S.views=[];S.admissions=[];S.gviews=[];
   if(u){
     const s=await getDoc(doc(db,'users',u.uid)).catch(()=>null);
     if(s&&s.exists()){me.role=s.data().role||'';me.sid=String(s.data().sid||'');}
     if(me.role==='guardian'){const c=await getDoc(doc(db,'students',me.sid)).catch(()=>null);if(c&&c.exists())me.child={...c.data(),id:c.id};}
   }
+  if(!u&&route==='home'&&!guestOK&&!(()=>{try{return localStorage.getItem('guest')}catch(e){return ''}})())route='profile';
   attach();render();hideSplash();
 });
 
@@ -497,11 +501,12 @@ document.addEventListener('submit',async e=>{
   const fd=new FormData(f),act=f.dataset.act,v=k=>String(fd.get(k)||'').trim();
   try{
     if(act==='login'){await signInWithEmailAndPassword(auth,v('email'),v('pass'));toast('প্রবেশ করেছেন');return;}
+    if(act==='glogin'){await signInWithEmailAndPassword(auth,gemail(v('sid'),gm(v('mobile'))),v('pass'));toast('প্রবেশ করেছেন');return;}
     if(act==='logout'){await signOut(auth);toast('লগআউট হয়েছে');return;}
     if(act==='guardian'){
-      const m=v('mobile');
-      const cred=await createUserWithEmailAndPassword(auth,m+'@guardian.madrasa',v('pass'));
-      await setDoc(doc(db,'users',cred.user.uid),{role:'guardian',sid:v('sid'),gmobile:m});
+      const m=gm(v('mobile')),s=v('sid');
+      const cred=await createUserWithEmailAndPassword(auth,gemail(s,m),v('pass'));
+      try{await setDoc(doc(db,'users',cred.user.uid),{role:'guardian',sid:s,gmobile:m})}catch(er){try{await deleteUser(cred.user)}catch(x){}throw er}
       toast('নিবন্ধন সম্পন্ন হয়েছে');return;
     }
     if(act==='teacherReg'){
@@ -593,7 +598,15 @@ document.addEventListener('submit',async e=>{
 });
 
 document.addEventListener('click',async e=>{
-  if(e.target.closest('[data-guest]')){guestOK=true;go('home');return;}
+  if(e.target.closest('[data-guest]')){guestOK=true;store('guest','1');go('home');return;}
+  const lt=e.target.closest('[data-ltab]');if(lt){LTAB=lt.dataset.ltab;store('ltab',LTAB);render();return;}
+  const lk=e.target.closest('[data-like]');
+  if(lk){try{let u=auth.currentUser;if(!u)u=(await signInAnonymously(auth)).user;const g=lk.dataset.like,r=doc(db,'galleryLikes',g+'_'+u.uid);if(liked(g))await deleteDoc(r);else await setDoc(r,{gid:g,uid:u.uid,at:Date.now()})}catch(er){toast('লাভ দেওয়া যায়নি')}return;}
+  const sh=e.target.closest('[data-share]'),cp=e.target.closest('[data-copy]');
+  if(sh||cp){const g=S.gallery.find(x=>x.id===(sh||cp).dataset[sh?'share':'copy']);if(!g)return;const t=(g.caption||'খানাকুনিয়ারী মাদ্রাসা')+'\n'+location.href.split('#')[0];
+    try{if(sh&&navigator.share){let f;try{const b=await(await fetch(g.photo)).blob();f=new File([b],'madrasa.jpg',{type:b.type})}catch(x){}
+      if(f&&navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:t});else await navigator.share({text:t});return}
+      await navigator.clipboard.writeText(t);toast('কপি হয়েছে')}catch(er){}return;}
   if(e.target.closest('[data-todo]')){toast('এই কাজটি পরের ধাপে যুক্ত হবে');return;}
   const lg=e.target.closest('[data-lang]');
   if(lg){LANG=lg.dataset.lang;store('lang',LANG);document.documentElement.lang=LANG;render();return;}
@@ -664,7 +677,7 @@ function admissionList(){
 }
 function galleryView(){
   const form=isStaff()?`<div class="card"><b>নতুন ছবি যোগ</b><form data-act="gallery"><input type="file" name="photo" accept="image/*" required><input name="caption" placeholder="ছবির লেখা (ঐচ্ছিক)"><button class="btn" type="submit">যোগ করুন</button></form><small class="muted">ছবি নিজে থেকেই ছোট হয়ে সংরক্ষণ হবে।</small></div>`:'';
-  return `<h2 class="sec">${svg('gallery')}${tr('স্মৃতির গ্যালারি')}</h2>${form}<div class="gal">${S.gallery.map(g=>`<figure><img data-zoom loading="lazy" src="${esc(g.photo)}" alt="${esc(g.caption||'স্মৃতির ছবি')}">${g.caption?`<figcaption>${esc(g.caption)}</figcaption>`:''}${isStaff()?`<span class="vc" title="কতজন দেখেছেন">${svg('profile')}${S.gviews.filter(v=>v.gid===g.id).length} জন দেখেছেন</span><br>`:''}${isStaff()?`<button class="btn light" style="margin:0 8px 8px" data-del="gallery" data-id="${esc(g.id)}">মুছুন</button>`:''}</figure>`).join('')}</div>${S.gallery.length?'':empty('এখনো কোনো ছবি নেই।')}`;
+  return `<h2 class="sec">${svg('gallery')}${tr('স্মৃতির গ্যালারি')}</h2>${form}<div class="gal">${S.gallery.map(g=>`<figure><img data-zoom loading="lazy" src="${esc(g.photo)}" alt="${esc(g.caption||'স্মৃতির ছবি')}">${g.caption?`<figcaption>${esc(g.caption)}</figcaption>`:''}<div class="row" style="padding:0 8px 8px;gap:8px"><button class="btn light" data-like="${esc(g.id)}" type="button">${liked(g.id)?'❤️':'🤍'} ${bn(S.likes.filter(x=>x.gid===g.id).length)}</button><button class="btn light" data-share="${esc(g.id)}" type="button">শেয়ার</button><button class="btn light" data-copy="${esc(g.id)}" type="button">কপি</button></div>${isStaff()?`<span class="vc" title="কতজন দেখেছেন">${svg('profile')}${S.gviews.filter(v=>v.gid===g.id).length} জন দেখেছেন</span><br>`:''}${isStaff()?`<button class="btn light" style="margin:0 8px 8px" data-del="gallery" data-id="${esc(g.id)}">মুছুন</button>`:''}</figure>`).join('')}</div>${S.gallery.length?'':empty('এখনো কোনো ছবি নেই।')}`;
 }
 function complaintsView(){
   const H=`<h2 class="sec">${svg('complaints')}${tr('অভিযোগ ও উত্তর')}</h2>`;
@@ -722,7 +735,19 @@ function studentView(){
     <button class="btn" type="submit">বদলান</button>
   </form></div>
   <h2 class="sec">শিক্ষার্থী মুছুন</h2>
-  <div class="card">${S.students.map(x=>`<div class="row"><span>${esc(x.name)} (${esc(x.cls)})</span><button class="btn light" data-del="students" data-id="${esc(x.id)}">মুছুন</button></div>`).join('')||empty('কোনো শিক্ষার্থী নেই।')}</div>`;
+  <div class="card">${S.students.map(x=>`<div class="row"><span>${esc(x.name)} (${esc(x.cls)})</span>${me.role==='admin'?`<button class="btn light" data-del="students" data-id="${esc(x.id)}">মুছুন</button>`:`<span>মোছার অনুমতি শুধু অ্যাডমিনের</span>`}</div>`).join('')||empty('কোনো শিক্ষার্থী নেই।')}</div>`;
+}
+function loginHub(){
+  const T=[['admin','অ্যাডমিন'],['teacher','শিক্ষক'],['guardian','অভিভাবক'],['guest','অতিথি']];
+  const tabs=`<div class="card"><div class="row" style="gap:6px;flex-wrap:wrap">${T.map(([k,l])=>`<button class="btn ${k===LTAB?'':'light'}" data-ltab="${k}" type="button">${l}</button>`).join('')}</div></div>`;
+  const em=`<form data-act="login"><input name="email" type="email" required placeholder="ইমেইল"><input name="pass" type="password" required placeholder="পাসওয়ার্ড"><button class="btn" type="submit">প্রবেশ করুন</button></form>`;
+  const gf=(act,b,pw)=>`<form data-act="${act}"><input name="sid" required inputmode="numeric" placeholder="শিক্ষার্থীর আইডি"><input name="mobile" required inputmode="tel" placeholder="মোবাইল নম্বর"><input name="pass" type="password" minlength="6" required placeholder="${pw}"><button class="btn" type="submit">${b}</button></form>`;
+  let b='';
+  if(LTAB==='admin')b=`<div class="card"><h3 style="font-size:16px">অ্যাডমিন লগইন</h3>${em}</div>`;
+  else if(LTAB==='teacher')b=`<div class="card"><h3 style="font-size:16px">শিক্ষক লগইন</h3>${em}</div><div class="card"><h3 style="font-size:16px">শিক্ষক নিবন্ধন</h3><p class="muted">অ্যাডমিন অনুমতি দেওয়া ইমেইল দিয়ে নিবন্ধন করুন।</p><form data-act="teacherReg"><input name="email" type="email" required placeholder="ইমেইল"><input name="pass" type="password" minlength="6" required placeholder="নতুন পাসওয়ার্ড"><button class="btn" type="submit">নিবন্ধন</button></form></div>`;
+  else if(LTAB==='guardian')b=`<div class="card"><h3 style="font-size:16px">অভিভাবক লগইন</h3><p class="muted">প্রতিটি সন্তানের আইডি দিয়ে আলাদাভাবে প্রবেশ করুন।</p>${gf('glogin','প্রবেশ করুন','পাসওয়ার্ড')}</div><div class="card"><h3 style="font-size:16px">অভিভাবক নিবন্ধন</h3><p class="muted">শিক্ষার্থীর আইডি ও মাদ্রাসায় দেওয়া মোবাইল নম্বর দিন।</p>${gf('guardian','নিবন্ধন','নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)')}</div>`;
+  else b=`<div class="card"><h3 style="font-size:16px">অতিথি</h3><p class="muted">লগইন ছাড়াই মাদ্রাসার পরিচয়, ভর্তি, ক্লাস, শিক্ষক ও স্মৃতির ছবি দেখতে পারবেন।</p><button class="btn" data-guest type="button">ঘুরে দেখুন</button></div>`;
+  return `<h2 class="sec">${svg('profile')}লগইন ও নিবন্ধন</h2>${tabs}${b}`;
 }
 const VIEWS={
   admission:()=>`<h2 class="sec">${svg('admission')}ভর্তি</h2><div class="card"><p>সর্বনিম্ন বয়স ৪ বছর থেকে শুরু। ভর্তির সময় নিচের কাগজপত্র লাগবে:</p>
@@ -754,10 +779,7 @@ const VIEWS={
   notifications:()=>`<h2 class="sec">${svg('bell')}নোটিফিকেশন</h2>${!me.user?empty('নোটিফিকেশন দেখতে লগইন করুন।'):(S.notifications.map(n=>`<div class="card"><b>${esc(n.title)}</b><p style="margin:4px 0 0">${esc(n.body)}</p><small class="muted">${fmt(n.at)}</small></div>`).join('')||empty('কোনো নোটিফিকেশন নেই।'))}`,
   settings:settingsView,gallery:galleryView,complaints:complaintsView,
   profile:()=>{
-    if(!me.user)return `<h2 class="sec">${svg('profile')}লগইন ও নিবন্ধন</h2>
-    <div class="card"><h3 style="font-size:16px">লগইন</h3><form data-act="login"><input name="email" type="email" required placeholder="ইমেইল"><input name="pass" type="password" required placeholder="পাসওয়ার্ড"><button class="btn" type="submit">প্রবেশ করুন</button></form></div>
-    <div class="card"><h3 style="font-size:16px">অভিভাবক নিবন্ধন</h3><p class="muted">শিক্ষার্থীর আইডি ও আপনার মোবাইল নম্বর দিয়ে নিবন্ধন করুন।</p><form data-act="guardian"><input name="sid" required inputmode="numeric" placeholder="শিক্ষার্থীর আইডি"><input name="mobile" required inputmode="tel" placeholder="মোবাইল নম্বর"><input name="pass" type="password" minlength="6" required placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"><button class="btn" type="submit">নিবন্ধন</button></form></div>
-    <div class="card"><h3 style="font-size:16px">শিক্ষক নিবন্ধন</h3><p class="muted">অ্যাডমিন অনুমতি দেওয়া ইমেইল দিয়ে নিবন্ধন করুন।</p><form data-act="teacherReg"><input name="email" type="email" required placeholder="ইমেইল"><input name="pass" type="password" minlength="6" required placeholder="নতুন পাসওয়ার্ড"><button class="btn" type="submit">নিবন্ধন</button></form></div>`;
+    if(!me.user)return loginHub();
     const roleName={admin:'অ্যাডমিন',teacher:'শিক্ষক',guardian:'অভিভাবক'}[me.role]||'অনুমোদন অপেক্ষমাণ';
     let h=`<h2 class="sec">${svg('profile')}আমার অ্যাকাউন্ট</h2><div class="card"><div class="row"><span>ইমেইল</span><span>${esc(me.user.email)}</span></div><div class="row"><span>ভূমিকা</span><span>${roleName}</span></div><form data-act="logout"><button class="btn light" type="submit">লগআউট</button></form></div>`;
     if(me.role==='admin'){
